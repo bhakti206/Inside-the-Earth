@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inside the earth 🌎</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #e0f2fe 0%, #bae6fd 45%, #dbeafe 100%);
+      min-height: 100vh;
+      color: #0f172a;
+    }
+
+    /* Die-cut Earth Sticker styling */
+    .earth-sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 3px solid #ffffff;
+      border-radius: 9999px;
+      padding: 6px 12px;
+      box-shadow: 0 6px 16px rgba(14, 116, 144, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0369a1;
+      user-select: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .earth-sticker:hover {
+      transform: scale(1.06) rotate(0deg) !important;
+      box-shadow: 0 10px 22px rgba(14, 116, 144, 0.24);
+    }
+    .sticker-tilt-l { transform: rotate(-4deg); }
+    .sticker-tilt-r { transform: rotate(4deg); }
+    .sticker-tilt-l2 { transform: rotate(-2.5deg); }
+    .sticker-tilt-r2 { transform: rotate(2.5deg); }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e0f2fe; }
+    ::-webkit-scrollbar-thumb { background: #7dd3fc; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-300 selection:text-sky-950">
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-sky-100/85 border-b border-sky-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand: 🌎 + Inside the earth -->
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+        <span class="w-11 h-11 rounded-2xl bg-white shadow-sm border border-sky-200 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform" aria-hidden="true">🌎</span>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-sky-950">Inside the earth</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-600 text-white">AI Model</span>
+          </div>
+          <p class="text-xs text-sky-700 font-medium hidden sm:block">Global Countries, Capitals, Currencies &amp; Leaders</p>
+        </div>
+      </button>
+
+      <!-- Top-Right World Map & Settings Icon Buttons -->
+      <div class="flex items-center gap-2">
+        <button id="mapToggleBtn" type="button" aria-label="Open Interactive 3D World Globe" title="Interactive 3D World Globe"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 shadow-sm font-semibold text-sm transition-all focus:outline-none focus:ring-2 focus:ring-sky-400">
+          <span class="text-lg" aria-hidden="true">🌐</span>
+          <span id="mapBtnLabel" class="hidden sm:inline">World Globe</span>
+        </button>
+        <button id="settingsToggleBtn" type="button" aria-label="Open Earth Geography Settings & General Knowledge" title="Earth Geography & General Knowledge"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 shadow-sm font-semibold text-sm transition-all focus:outline-none focus:ring-2 focus:ring-sky-400">
+          <span id="settingsIcon" class="text-lg transition-transform duration-300" aria-hidden="true">⚙️</span>
+          <span id="settingsBtnLabel" class="hidden sm:inline">Earth GK</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== FRONT PAGE: COUNTRIES EXPLORER ==================== -->
+  <main id="homePage" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Hero Banner with Light Blue Theme & Earth Stickers -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-50 via-white/90 to-sky-100 border-2 border-white shadow-lg p-5 sm:p-8">
+      <!-- Decorative Earth Stickers on Front Page -->
+      <div class="flex flex-wrap items-center gap-2.5 mb-5" aria-label="Earth Stickers">
+        <span class="earth-sticker sticker-tilt-l"><span>🌎</span><span>Planet Earth</span></span>
+        <span class="earth-sticker sticker-tilt-r"><span>🗺️</span><span>197 Nations</span></span>
+        <span class="earth-sticker sticker-tilt-l2"><span>🏔️</span><span>Peaks &amp; Valleys</span></span>
+        <span class="earth-sticker sticker-tilt-r2"><span>🌊</span><span>Deep Oceans</span></span>
+        <span class="earth-sticker sticker-tilt-l"><span>🌿</span><span>Biosphere</span></span>
+        <span class="earth-sticker sticker-tilt-r"><span>🧭</span><span>World Capitals</span></span>
+        <span class="earth-sticker sticker-tilt-l2 hidden md:inline-flex"><span>☀️</span><span>Climate Zones</span></span>
+        <span class="earth-sticker sticker-tilt-r2 hidden lg:inline-flex"><span>🏝️</span><span>Islands</span></span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold uppercase tracking-wider">
+            <span>🤖</span>
+            <span>Inside the earth AI Explorer</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-sky-950 tracking-tight">
+            Explore Every Country on Earth
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+            Search or choose any country below to inspect its capital city, official currency, and current President or Prime Minister — or browse the complete world directory right here on the front page.
+          </p>
+        </div>
+
+        <!-- Search & Choose Country Control -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="relative">
+            <label for="countrySearchInput" class="block text-xs font-bold uppercase tracking-wider text-sky-900 mb-1.5">
+              Search &amp; Choose a Country
+            </label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 text-sky-500 text-lg pointer-events-none" aria-hidden="true">🔍</span>
+              <input id="countrySearchInput" type="text" autocomplete="off"
+                placeholder="Type a country, capital, currency, or leader..."
+                class="w-full pl-10 pr-10 py-3 rounded-2xl bg-white border-2 border-sky-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-200/60 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none shadow-sm transition-all" />
+              <button id="clearSearchBtn" type="button" aria-label="Clear search"
+                class="hidden absolute right-3 w-7 h-7 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold items-center justify-center">
+                ✕
+              </button>
+            </div>
+            <!-- Autocomplete Dropdown -->
+            <div id="searchDropdown" class="hidden absolute z-30 mt-1.5 w-full max-h-72 overflow-y-auto rounded-2xl bg-white border border-sky-200 shadow-xl divide-y divide-sky-50"></div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="countrySelectDropdown" class="sr-only">Choose country from list</label>
+            <select id="countrySelectDropdown"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sky-200 text-sm font-medium text-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none shadow-sm">
+              <option value="">🌎 Choose a country from dropdown (All 197)...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Country Spotlight Card (Appears when a country is chosen) -->
+    <section id="spotlightSection" class="hidden">
+      <div class="rounded-3xl bg-white/95 border-2 border-sky-300 shadow-lg p-5 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+          <div class="flex items-center gap-3.5">
+            <div id="spotFlag" class="w-14 h-14 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-4xl shadow-sm"></div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 id="spotName" class="text-xl sm:text-2xl font-extrabold text-sky-950"></h3>
+                <span id="spotRegion" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800"></span>
+              </div>
+              <p class="text-xs text-slate-500 font-medium mt-0.5">Selected Country Profile • Inside the earth AI</p>
+            </div>
+          </div>
+          <button id="closeSpotlightBtn" type="button"
+            class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold border border-sky-200 transition-colors">
+            Show All Countries
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="rounded-2xl bg-sky-50/80 border border-sky-100 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">🏛️ Capital City</div>
+            <div id="spotCapital" class="text-base font-bold text-slate-900"></div>
+          </div>
+          <div class="rounded-2xl bg-sky-50/80 border border-sky-100 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">💰 Currency Used</div>
+            <div id="spotCurrency" class="text-base font-bold text-slate-900"></div>
+          </div>
+          <div class="rounded-2xl bg-sky-50/80 border border-sky-100 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">🎖️ President / Head of State</div>
+            <div id="spotPresident" class="text-base font-bold text-slate-900"></div>
+          </div>
+          <div class="rounded-2xl bg-sky-50/80 border border-sky-100 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">🏛️ Prime Minister / Head of Gov.</div>
+            <div id="spotPM" class="text-base font-bold text-slate-900"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Region Filter Bar & Results Count -->
+    <section class="flex flex-wrap items-center justify-between gap-3">
+      <div id="regionFilterBar" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter by region">
+        <button type="button" data-region="All" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sky-600 text-white shadow-sm transition-all">All Regions</button>
+        <button type="button" data-region="Africa" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50 transition-all">🌍 Africa</button>
+        <button type="button" data-region="Americas" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50 transition-all">🌎 Americas</button>
+        <button type="button" data-region="Asia" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50 transition-all">🌏 Asia</button>
+        <button type="button" data-region="Europe" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50 transition-all">🏰 Europe</button>
+        <button type="button" data-region="Oceania" class="region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50 transition-all">🏝️ Oceania</button>
+      </div>
+      <div class="text-xs sm:text-sm font-semibold text-sky-900 bg-white/80 px-3.5 py-1.5 rounded-full border border-sky-200">
+        Showing <span id="countryCount" class="font-extrabold text-sky-700">197</span> countries
+      </div>
+    </section>
+
+    <!-- All Countries Directory Grid (Displayed on First Page) -->
+    <section aria-label="All Countries Directory">
+      <div id="countriesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      <div id="emptyCountriesState" class="hidden text-center py-12 bg-white/85 rounded-3xl border border-sky-200">
+        <div class="text-4xl mb-2">🧭</div>
+        <h3 class="text-lg font-bold text-sky-950">No matching country found</h3>
+        <p class="text-sm text-slate-600 mt-1">Try another country name, capital, currency, or leader.</p>
+        <button id="resetFiltersBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition-colors">
+          Reset Search &amp; Filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== COUNTRY DETAIL PAGE (TIME, INDIA DIFF & COUNTRY GK) ==================== -->
+  <section id="countryPage" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Country Hero Header -->
+    <div class="rounded-3xl bg-gradient-to-br from-sky-50 via-white to-sky-100 border-2 border-white shadow-lg p-5 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="relative w-24 h-16 sm:w-28 sm:h-20 rounded-2xl bg-white border-2 border-sky-200 shadow-sm overflow-hidden flex items-center justify-center shrink-0">
+            <img id="cpFlagImg" src="" alt="Country Flag" class="w-full h-full object-cover" />
+            <div id="cpFlag" class="hidden w-full h-full items-center justify-center text-4xl sm:text-5xl"></div>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="cpName" class="text-2xl sm:text-3xl font-extrabold text-sky-950 tracking-tight"></h2>
+              <span id="cpRegion" class="px-3 py-0.5 rounded-full text-xs font-bold bg-sky-600 text-white"></span>
+            </div>
+            <p id="cpOfficialName" class="text-xs sm:text-sm text-slate-600 font-medium mt-1">Country Profile &amp; General Knowledge • Inside the earth 🌎</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Info Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6">
+        <div class="rounded-2xl bg-white/95 border border-sky-200 p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">🏛️ Capital City</div>
+          <div id="cpCapital" class="text-base font-extrabold text-slate-900"></div>
+        </div>
+        <div class="rounded-2xl bg-white/95 border border-sky-200 p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">💰 Currency Used</div>
+          <div id="cpCurrency" class="text-base font-extrabold text-slate-900"></div>
+        </div>
+        <div class="rounded-2xl bg-white/95 border border-sky-200 p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">🎖️ President / Head of State</div>
+          <div id="cpPresident" class="text-sm sm:text-base font-bold text-slate-900"></div>
+        </div>
+        <div class="rounded-2xl bg-white/95 border border-sky-200 p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">🏛️ Prime Minister / Head of Gov.</div>
+          <div id="cpPM" class="text-sm sm:text-base font-bold text-slate-900"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Current Time & Time Difference vs India (IST) -->
+    <div class="rounded-3xl bg-white/95 border-2 border-sky-200 shadow-md p-5 sm:p-6">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-xl" aria-hidden="true">🕒</span>
+        <h3 class="text-lg sm:text-xl font-extrabold text-sky-950">Current Time &amp; Time Difference with India</h3>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+          <div id="cpTimeLabel" class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">Local Time</div>
+          <div id="cpLocalTime" class="text-2xl sm:text-3xl font-extrabold text-sky-950 tabular-nums">--:--:--</div>
+          <div id="cpLocalDate" class="text-xs font-semibold text-slate-600 mt-1"></div>
+          <div id="cpTimezoneName" class="text-[11px] font-medium text-sky-700 mt-0.5"></div>
+        </div>
+        <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">🇮🇳 India Time (IST)</div>
+          <div id="cpIndiaTime" class="text-2xl sm:text-3xl font-extrabold text-amber-950 tabular-nums">--:--:--</div>
+          <div id="cpIndiaDate" class="text-xs font-semibold text-amber-800/80 mt-1"></div>
+          <div class="text-[11px] font-medium text-amber-700 mt-0.5">Asia/Kolkata (UTC+5:30)</div>
+        </div>
+        <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 flex flex-col justify-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1">⏱️ Time Difference vs India</div>
+          <div id="cpTimeDiff" class="text-lg sm:text-xl font-extrabold text-emerald-950"></div>
+          <div id="cpTimeDiffDetail" class="text-xs font-medium text-emerald-800 mt-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country General Knowledge (GK) -->
+    <div class="rounded-3xl bg-white/95 border-2 border-sky-200 shadow-md p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl" aria-hidden="true">📘</span>
+          <h3 id="cpGkHeading" class="text-lg sm:text-xl font-extrabold text-sky-950">General Knowledge</h3>
+        </div>
+        <span id="cpGkStatus" class="text-xs font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full border border-sky-200">Verified Facts</span>
+      </div>
+
+      <div id="cpGkGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </div>
+
+    <!-- Go to Home Button at Bottom -->
+    <div class="pt-2 pb-6 flex justify-center">
+      <button id="goHomeBottomBtn" type="button"
+        class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm sm:text-base shadow-md hover:shadow-lg transition-all focus:outline-none focus:ring-4 focus:ring-sky-300">
+        <span>🏠</span>
+        <span>Go to Home</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== WORLD MAP PAGE ==================== -->
+  <section id="mapPage" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <div class="rounded-3xl bg-gradient-to-br from-sky-50 via-white to-sky-100 border-2 border-white shadow-lg p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold uppercase tracking-wider">
+            <span>🌐</span>
+            <span>Interactive 3D World Globe</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-sky-950 tracking-tight mt-1">
+            🌎 Spin &amp; Zoom the 3D Globe
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Drag to rotate Earth, zoom in to reveal country names and land markers, or click any country to open its profile.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="mapZoomInBtn" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-sky-900 text-sm font-extrabold shadow-sm" title="Zoom In">＋</button>
+          <button id="mapZoomOutBtn" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-sky-900 text-sm font-extrabold shadow-sm" title="Zoom Out">－</button>
+          <button id="mapResetZoomBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold shadow-sm">Reset View</button>
+          <button id="mapBackHomeBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm">← Back to Home</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative rounded-3xl bg-white/95 border-2 border-sky-200 shadow-lg overflow-hidden p-2 sm:p-4">
+      <div id="mapStatus" class="text-center py-8 text-sm font-semibold text-sky-700">Loading interactive world map...</div>
+      <div class="flex items-center justify-between px-2 pb-2 text-xs font-bold text-sky-800">
+        <span id="globeZoomHint">🔍 Zoom in (1.35x+) to show country names &amp; land markers</span>
+        <span id="globeZoomLevel" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900">Zoom: 1.0x</span>
+      </div>
+      <div id="worldMapContainer" class="w-full overflow-hidden rounded-2xl bg-gradient-to-b from-sky-900 via-sky-950 to-slate-950 border border-sky-300" style="height: 520px; touch-action: none;"></div>
+      <div id="mapTooltip" class="hidden pointer-events-none fixed z-50 px-3 py-1.5 rounded-xl bg-sky-950 text-white text-xs font-bold shadow-lg"></div>
+    </div>
+
+    <div class="pt-1 pb-4 flex justify-center">
+      <button id="mapGoHomeBottomBtn" type="button"
+        class="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-md hover:shadow-lg transition-all">
+        <span>🏠</span>
+        <span>Go to Home</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== SETTINGS PAGE: EARTH GEOGRAPHY GK ==================== -->
+  <section id="settingsPage" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Top Banner -->
+    <div class="rounded-3xl bg-gradient-to-br from-sky-50 via-white to-sky-100 border-2 border-white shadow-lg p-5 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold uppercase tracking-wider">
+            <span>⚙️</span>
+            <span>Earth Geographical General Knowledge</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-sky-950 tracking-tight">
+            🌎 Wonders &amp; Extremes of Planet Earth
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+            Explore Earth's greatest geographical records — from the largest desert and highest mountain to the deepest ocean trench and longest river.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="backHomeBtn" type="button"
+            class="px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 text-sm font-bold shadow-sm transition-colors">
+            ← Back to Countries
+          </button>
+          <button id="quizModeBtn" type="button" title="Open Earth GK Quiz" aria-label="Open Earth GK Quiz"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition-colors">
+            <span class="text-lg" aria-hidden="true">🧠</span>
+            <span>Start Quiz</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- GK Search & Category Filters -->
+      <div class="mt-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500" aria-hidden="true">🔍</span>
+          <input id="gkSearchInput" type="text" placeholder="Search geography GK (e.g., desert, mountain, ocean)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 text-sm font-medium outline-none" />
+        </div>
+        <div id="gkCategoryBar" class="flex flex-wrap items-center gap-2">
+          <button type="button" data-gkcat="All" class="gk-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white">All Topics</button>
+          <button type="button" data-gkcat="Mountains & Land" class="gk-pill px-3 py-1.5 rounded-full text-xs font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50">🏔️ Mountains &amp; Land</button>
+          <button type="button" data-gkcat="Oceans & Water" class="gk-pill px-3 py-1.5 rounded-full text-xs font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50">🌊 Oceans &amp; Water</button>
+          <button type="button" data-gkcat="Deserts & Extremes" class="gk-pill px-3 py-1.5 rounded-full text-xs font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50">🏜️ Deserts &amp; Extremes</button>
+          <button type="button" data-gkcat="Straits & Key Lines" class="gk-pill px-3 py-1.5 rounded-full text-xs font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50">🧭 Straits &amp; Key Lines</button>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- Geographical GK Cards Grid -->
+    <div id="gkGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- ==================== DEDICATED QUIZ PAGE ==================== -->
+  <section id="quizPage" class="hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Quiz Header & Topic Selector -->
+    <div class="rounded-3xl bg-gradient-to-br from-sky-50 via-white to-sky-100 border-2 border-white shadow-lg p-5 sm:p-8 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold uppercase tracking-wider">
+            <span>🧠</span>
+            <span>Earth Geography Quiz</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-sky-950 tracking-tight mt-1">
+            🌎 Test Your Earth Knowledge
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Choose a specific geography topic below or take the Full Quiz covering all 24 questions.
+          </p>
+        </div>
+        <button id="exitQuizBtn" type="button"
+          class="px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 text-sm font-bold shadow-sm transition-colors">
+          ← Back to Earth GK
+        </button>
+      </div>
+
+      <!-- Topic Selector -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Select Quiz Topic or Full Quiz:</div>
+        <div id="quizTopicBar" class="flex flex-wrap items-center gap-2">
+          <button type="button" data-qtopic="All" class="qtopic-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-sky-600 text-white shadow-sm">🌎 Full Quiz (All Topics)</button>
+          <button type="button" data-qtopic="Mountains & Land" class="qtopic-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50">🏔️ Mountains &amp; Land</button>
+          <button type="button" data-qtopic="Oceans & Water" class="qtopic-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50">🌊 Oceans &amp; Water</button>
+          <button type="button" data-qtopic="Deserts & Extremes" class="qtopic-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50">🏜️ Deserts &amp; Extremes</button>
+          <button type="button" data-qtopic="Straits & Key Lines" class="qtopic-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50">🧭 Straits &amp; Key Lines</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Question Card -->
+    <div id="quizPanel" class="rounded-3xl bg-white/95 border-2 border-sky-300 shadow-lg p-6 space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700">
+          Question <span id="quizIndex">1</span> of <span id="quizTotal">24</span>
+        </span>
+        <span class="px-3.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
+          Score: <span id="quizScore">0</span>
+        </span>
+      </div>
+      <h3 id="quizQuestion" class="text-lg sm:text-xl font-extrabold text-sky-950"></h3>
+      <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="quizFeedback" class="hidden rounded-2xl p-4 text-sm font-semibold"></div>
+      <div class="flex items-center justify-end pt-1">
+        <button id="nextQuizBtn" type="button" class="hidden px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm">Next Question →</button>
+      </div>
+    </div>
+
+    <!-- Quiz Completed Summary Card -->
+    <div id="quizCompleteCard" class="hidden rounded-3xl bg-white/95 border-2 border-emerald-300 shadow-lg p-6 sm:p-8 text-center space-y-4">
+      <div class="text-5xl">🏆</div>
+      <h3 class="text-2xl font-extrabold text-sky-950">Quiz Completed!</h3>
+      <p id="quizFinalScoreText" class="text-base font-bold text-emerald-800"></p>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <button id="retakeQuizBtn" type="button" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm">🔄 Retake This Quiz</button>
+        <button id="fullQuizBtn" type="button" class="px-5 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 text-sm font-bold shadow-sm">🌎 Try Full Quiz</button>
+      </div>
+    </div>
+
+    <div class="pt-1 pb-4 flex justify-center">
+      <button id="quizGoHomeBtn" type="button"
+        class="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-md hover:shadow-lg transition-all">
+        <span>🏠</span>
+        <span>Go to Home</span>
+      </button>
+    </div>
+  </section>
+
+
+  <script>
+    // Grounded dataset of 195 UN member & observer states + Taiwan & Kosovo (197 entries)
+    // Capitals, Currencies, and Current Heads of State & Government (Dec 2026)
+    const COUNTRIES = [
+      { name: "Afghanistan", flag: "🇦🇫", region: "Asia", capital: "Kabul", currency: "Afghan afghani (؋ · AFN)", president: "Hibatullah Akhundzada (Supreme Leader)", primeMinister: "Hasan Akhund (Prime Minister)" },
+      { name: "Albania", flag: "🇦🇱", region: "Europe", capital: "Tirana", currency: "Albanian lek (L · ALL)", president: "Bajram Begaj", primeMinister: "Edi Rama" },
+      { name: "Algeria", flag: "🇩🇿", region: "Africa", capital: "Algiers", currency: "Algerian dinar (DA · DZD)", president: "Abdelmadjid Tebboune", primeMinister: "Sifi Ghrieb" },
+      { name: "Andorra", flag: "🇦🇩", region: "Europe", capital: "Andorra la Vella", currency: "Euro (€ · EUR)", president: "Josep-Lluís Serrano Pentinat & Emmanuel Macron (Co-Princes)", primeMinister: "Xavier Espot Zamora" },
+      { name: "Angola", flag: "🇦🇴", region: "Africa", capital: "Luanda", currency: "Angolan kwanza (Kz · AOA)", president: "João Lourenço", primeMinister: "Presidential system (João Lourenço)" },
+      { name: "Antigua and Barbuda", flag: "🇦🇬", region: "Americas", capital: "St. John's", currency: "Eastern Caribbean dollar (EC$ · XCD)", president: "King Charles III (Gov.-Gen. Rodney Williams)", primeMinister: "Gaston Browne" },
+      { name: "Argentina", flag: "🇦🇷", region: "Americas", capital: "Buenos Aires", currency: "Argentine peso ($ · ARS)", president: "Javier Milei", primeMinister: "Presidential system (Javier Milei)" },
+      { name: "Armenia", flag: "🇦🇲", region: "Asia", capital: "Yerevan", currency: "Armenian dram (֏ · AMD)", president: "Vahagn Khachaturyan", primeMinister: "Nikol Pashinyan" },
+      { name: "Australia", flag: "🇦🇺", region: "Oceania", capital: "Canberra", currency: "Australian dollar ($ · AUD)", president: "King Charles III (Gov.-Gen. Sam Mostyn)", primeMinister: "Anthony Albanese" },
+      { name: "Austria", flag: "🇦🇹", region: "Europe", capital: "Vienna", currency: "Euro (€ · EUR)", president: "Alexander Van der Bellen", primeMinister: "Christian Stocker (Chancellor)" },
+      { name: "Azerbaijan", flag: "🇦🇿", region: "Asia", capital: "Baku", currency: "Azerbaijani manat (₼ · AZN)", president: "Ilham Aliyev", primeMinister: "Ali Asadov" },
+      { name: "Bahamas", flag: "🇧🇸", region: "Americas", capital: "Nassau", currency: "Bahamian dollar ($ · BSD)", president: "King Charles III (Gov.-Gen. Cynthia A. Pratt)", primeMinister: "Philip Davis" },
+      { name: "Bahrain", flag: "🇧🇭", region: "Asia", capital: "Manama", currency: "Bahraini dinar (BD · BHD)", president: "King Hamad bin Isa Al Khalifa", primeMinister: "Salman bin Hamad Al Khalifa" },
+      { name: "Bangladesh", flag: "🇧🇩", region: "Asia", capital: "Dhaka", currency: "Bangladeshi taka (৳ · BDT)", president: "Mirza Fakhrul Islam Alamgir", primeMinister: "Tarique Rahman" },
+      { name: "Barbados", flag: "🇧🇧", region: "Americas", capital: "Bridgetown", currency: "Barbadian dollar ($ · BBD)", president: "Jeffrey Bostic", primeMinister: "Mia Mottley" },
+      { name: "Belarus", flag: "🇧🇾", region: "Europe", capital: "Minsk", currency: "Belarusian ruble (Br · BYN)", president: "Alexander Lukashenko", primeMinister: "Alexander Turchin" },
+      { name: "Belgium", flag: "🇧🇪", region: "Europe", capital: "Brussels", currency: "Euro (€ · EUR)", president: "King Philippe", primeMinister: "Bart De Wever" },
+      { name: "Belize", flag: "🇧🇿", region: "Americas", capital: "Belmopan", currency: "Belize dollar ($ · BZD)", president: "King Charles III (Gov.-Gen. Froyla Tzalam)", primeMinister: "Johnny Briceño" },
+      { name: "Benin", flag: "🇧🇯", region: "Africa", capital: "Porto-Novo", currency: "West African CFA franc (F.CFA · XOF)", president: "Romuald Wadagni", primeMinister: "Presidential system (Romuald Wadagni)" },
+      { name: "Bhutan", flag: "🇧🇹", region: "Asia", capital: "Thimphu", currency: "Bhutanese ngultrum (Nu · BTN) & Indian rupee", president: "King Jigme Khesar Namgyel Wangchuck", primeMinister: "Tshering Tobgay" },
+      { name: "Bolivia", flag: "🇧🇴", region: "Americas", capital: "Sucre / La Paz", currency: "Bolivian boliviano (Bs · BOB)", president: "Rodrigo Paz", primeMinister: "Presidential system (Rodrigo Paz)" },
+      { name: "Bosnia and Herzegovina", flag: "🇧🇦", region: "Europe", capital: "Sarajevo", currency: "Convertible mark (KM · BAM)", president: "Presidency (Cvijanović, Bećirović, Filipović)", primeMinister: "Borjana Krišto (Chairwoman)" },
+      { name: "Botswana", flag: "🇧🇼", region: "Africa", capital: "Gaborone", currency: "Botswana pula (P · BWP)", president: "Duma Boko", primeMinister: "Presidential system (Duma Boko)" },
+      { name: "Brazil", flag: "🇧🇷", region: "Americas", capital: "Brasília", currency: "Brazilian real (R$ · BRL)", president: "Luiz Inácio Lula da Silva", primeMinister: "Presidential system (Luiz Inácio Lula da Silva)" },
+      { name: "Brunei", flag: "🇧🇳", region: "Asia", capital: "Bandar Seri Begawan", currency: "Brunei dollar ($ · BND)", president: "Sultan Hassanal Bolkiah", primeMinister: "Hassanal Bolkiah" },
+      { name: "Bulgaria", flag: "🇧🇬", region: "Europe", capital: "Sofia", currency: "Euro (€ · EUR)", president: "Iliana Iotova", primeMinister: "Rumen Radev" },
+      { name: "Burkina Faso", flag: "🇧🇫", region: "Africa", capital: "Ouagadougou", currency: "West African CFA franc (F.CFA · XOF)", president: "Ibrahim Traoré (Interim)", primeMinister: "Jean Emmanuel Ouédraogo (Interim)" },
+      { name: "Burundi", flag: "🇧🇮", region: "Africa", capital: "Gitega", currency: "Burundian franc (FBu · BIF)", president: "Évariste Ndayishimiye", primeMinister: "Nestor Ntahontuye" },
+      { name: "Cambodia", flag: "🇰🇭", region: "Asia", capital: "Phnom Penh", currency: "Cambodian riel (៛ · KHR)", president: "King Norodom Sihamoni", primeMinister: "Hun Manet" },
+      { name: "Cameroon", flag: "🇨🇲", region: "Africa", capital: "Yaoundé", currency: "Central African CFA franc (F.CFA · XAF)", president: "Paul Biya", primeMinister: "Joseph Ngute" },
+      { name: "Canada", flag: "🇨🇦", region: "Americas", capital: "Ottawa", currency: "Canadian dollar ($ · CAD)", president: "King Charles III (Gov. Gen. Louise Arbour)", primeMinister: "Mark Carney" },
+      { name: "Cape Verde", flag: "🇨🇻", region: "Africa", capital: "Praia", currency: "Cape Verdean escudo (Esc · CVE)", president: "José Maria Neves", primeMinister: "Francisco Carvalho" },
+      { name: "Central African Republic", flag: "🇨🇫", region: "Africa", capital: "Bangui", currency: "Central African CFA franc (F.CFA · XAF)", president: "Faustin-Archange Touadéra", primeMinister: "Félix Moloua" },
+      { name: "Chad", flag: "🇹🇩", region: "Africa", capital: "N'Djamena", currency: "Central African CFA franc (F.CFA · XAF)", president: "Mahamat Déby", primeMinister: "Allamaye Halina" },
+      { name: "Chile", flag: "🇨🇱", region: "Americas", capital: "Santiago", currency: "Chilean peso ($ · CLP)", president: "José Antonio Kast", primeMinister: "Presidential system (José Antonio Kast)" },
+      { name: "China", flag: "🇨🇳", region: "Asia", capital: "Beijing", currency: "Renminbi / Yuan (¥ · CNY)", president: "Xi Jinping", primeMinister: "Li Qiang (Premier)" },
+      { name: "Colombia", flag: "🇨🇴", region: "Americas", capital: "Bogotá", currency: "Colombian peso ($ · COP)", president: "Abelardo de la Espriella", primeMinister: "Presidential system (Abelardo de la Espriella)" },
+      { name: "Comoros", flag: "🇰🇲", region: "Africa", capital: "Moroni", currency: "Comorian franc (FC · KMF)", president: "Azali Assoumani", primeMinister: "Presidential system (Azali Assoumani)" },
+      { name: "Congo, Democratic Republic of the", flag: "🇨🇩", region: "Africa", capital: "Kinshasa", currency: "Congolese franc (FC · CDF)", president: "Félix Tshisekedi", primeMinister: "Judith Suminwa" },
+      { name: "Congo, Republic of the", flag: "🇨🇬", region: "Africa", capital: "Brazzaville", currency: "Central African CFA franc (F.CFA · XAF)", president: "Denis Sassou Nguesso", primeMinister: "Anatole Collinet Makosso" },
+      { name: "Costa Rica", flag: "🇨🇷", region: "Americas", capital: "San José", currency: "Costa Rican colón (₡ · CRC)", president: "Laura Fernández", primeMinister: "Presidential system (Laura Fernández)" },
+      { name: "Croatia", flag: "🇭🇷", region: "Europe", capital: "Zagreb", currency: "Euro (€ · EUR)", president: "Zoran Milanović", primeMinister: "Andrej Plenković" },
+      { name: "Cuba", flag: "🇨🇺", region: "Americas", capital: "Havana", currency: "Cuban peso ($ · CUP)", president: "Miguel Díaz-Canel", primeMinister: "Manuel Marrero Cruz" },
+      { name: "Cyprus", flag: "🇨🇾", region: "Europe", capital: "Nicosia", currency: "Euro (€ · EUR)", president: "Nikos Christodoulides", primeMinister: "Presidential system (Nikos Christodoulides)" },
+      { name: "Czech Republic", flag: "🇨🇿", region: "Europe", capital: "Prague", currency: "Czech koruna (Kč · CZK)", president: "Petr Pavel", primeMinister: "Andrej Babiš" },
+      { name: "Denmark", flag: "🇩🇰", region: "Europe", capital: "Copenhagen", currency: "Danish krone (kr · DKK)", president: "King Frederik X", primeMinister: "Mette Frederiksen" },
+      { name: "Djibouti", flag: "🇩🇯", region: "Africa", capital: "Djibouti", currency: "Djiboutian franc (Fdj · DJF)", president: "Ismaïl Omar Guelleh", primeMinister: "Abdoulkader Kamil Mohamed" },
+      { name: "Dominica", flag: "🇩🇲", region: "Americas", capital: "Roseau", currency: "Eastern Caribbean dollar (EC$ · XCD)", president: "Sylvanie Burton", primeMinister: "Roosevelt Skerrit" },
+      { name: "Dominican Republic", flag: "🇩🇴", region: "Americas", capital: "Santo Domingo", currency: "Dominican peso ($ · DOP)", president: "Luis Abinader", primeMinister: "Presidential system (Luis Abinader)" },
+      { name: "Ecuador", flag: "🇪🇨", region: "Americas", capital: "Quito", currency: "United States dollar ($ · USD)", president: "Daniel Noboa", primeMinister: "Presidential system (Daniel Noboa)" },
+      { name: "Egypt", flag: "🇪🇬", region: "Africa", capital: "Cairo", currency: "Egyptian pound (LE · EGP)", president: "Abdel Fattah el-Sisi", primeMinister: "Mostafa Madbouly" },
+      { name: "El Salvador", flag: "🇸🇻", region: "Americas", capital: "San Salvador", currency: "United States dollar ($ · USD)", president: "Nayib Bukele", primeMinister: "Presidential system (Nayib Bukele)" },
+      { name: "Equatorial Guinea", flag: "🇬🇶", region: "Africa", capital: "Malabo", currency: "Central African CFA franc (F.CFA · XAF)", president: "Teodoro Obiang Nguema Mbasogo", primeMinister: "Manuel Osa Nsue Nsua" },
+      { name: "Eritrea", flag: "🇪🇷", region: "Africa", capital: "Asmara", currency: "Eritrean nakfa (Nkf · ERN)", president: "Isaias Afwerki", primeMinister: "Presidential system (Isaias Afwerki)" },
+      { name: "Estonia", flag: "🇪🇪", region: "Europe", capital: "Tallinn", currency: "Euro (€ · EUR)", president: "Ülle Madise", primeMinister: "Kristen Michal" },
+      { name: "Eswatini", flag: "🇸🇿", region: "Africa", capital: "Mbabane", currency: "Swazi lilangeni (L · SZL)", president: "King Mswati III", primeMinister: "Russell Dlamini" },
+      { name: "Ethiopia", flag: "🇪🇹", region: "Africa", capital: "Addis Ababa", currency: "Ethiopian birr (Br · ETB)", president: "Taye Atske Selassie", primeMinister: "Abiy Ahmed" },
+      { name: "Fiji", flag: "🇫🇯", region: "Oceania", capital: "Suva", currency: "Fijian dollar ($ · FJD)", president: "Naiqama Lalabalavu", primeMinister: "Sitiveni Rabuka" },
+      { name: "Finland", flag: "🇫🇮", region: "Europe", capital: "Helsinki", currency: "Euro (€ · EUR)", president: "Alexander Stubb", primeMinister: "Petteri Orpo" },
+      { name: "France", flag: "🇫🇷", region: "Europe", capital: "Paris", currency: "Euro (€ · EUR)", president: "Emmanuel Macron", primeMinister: "Sébastien Lecornu" },
+      { name: "Gabon", flag: "🇬🇦", region: "Africa", capital: "Libreville", currency: "Central African CFA franc (F.CFA · XAF)", president: "Brice Oligui Nguema", primeMinister: "Presidential system (Brice Oligui Nguema)" },
+      { name: "Gambia", flag: "🇬🇲", region: "Africa", capital: "Banjul", currency: "Gambian dalasi (D · GMD)", president: "Adama Barrow", primeMinister: "Presidential system (Adama Barrow)" },
+      { name: "Georgia", flag: "🇬🇪", region: "Asia", capital: "Tbilisi", currency: "Georgian lari (₾ · GEL)", president: "Mikheil Kavelashvili", primeMinister: "Irakli Kobakhidze" },
+      { name: "Germany", flag: "🇩🇪", region: "Europe", capital: "Berlin", currency: "Euro (€ · EUR)", president: "Frank-Walter Steinmeier", primeMinister: "Friedrich Merz (Chancellor)" },
+      { name: "Ghana", flag: "🇬🇭", region: "Africa", capital: "Accra", currency: "Ghanaian cedi (₵ · GHS)", president: "John Mahama", primeMinister: "Presidential system (John Mahama)" },
+      { name: "Greece", flag: "🇬🇷", region: "Europe", capital: "Athens", currency: "Euro (€ · EUR)", president: "Konstantinos Tasoulas", primeMinister: "Kyriakos Mitsotakis" },
+      { name: "Grenada", flag: "🇬🇩", region: "Americas", capital: "St. George's", currency: "Eastern Caribbean dollar (EC$ · XCD)", president: "King Charles III (Gov.-Gen. Cécile La Grenade)", primeMinister: "Dickon Mitchell" },
+      { name: "Guatemala", flag: "🇬🇹", region: "Americas", capital: "Guatemala City", currency: "Guatemalan quetzal (Q · GTQ)", president: "Bernardo Arévalo", primeMinister: "Presidential system (Bernardo Arévalo)" },
+      { name: "Guinea", flag: "🇬🇳", region: "Africa", capital: "Conakry", currency: "Guinean franc (Fr · GNF)", president: "Mamady Doumbouya", primeMinister: "Bah Oury" },
+      { name: "Guinea-Bissau", flag: "🇬🇼", region: "Africa", capital: "Bissau", currency: "West African CFA franc (F.CFA · XOF)", president: "Horta Inta-A Na Man (Transitional)", primeMinister: "Ilídio Vieira Té" },
+      { name: "Guyana", flag: "🇬🇾", region: "Americas", capital: "Georgetown", currency: "Guyanese dollar ($ · GYD)", president: "Irfaan Ali", primeMinister: "Presidential system (Irfaan Ali)" },
+      { name: "Haiti", flag: "🇭🇹", region: "Americas", capital: "Port-au-Prince", currency: "Haitian gourde (G · HTG)", president: "Vacant (Council of Ministers)", primeMinister: "Alix Didier Fils-Aimé (Acting)" },
+      { name: "Honduras", flag: "🇭🇳", region: "Americas", capital: "Tegucigalpa", currency: "Honduran lempira (L · HNL)", president: "Nasry Asfura", primeMinister: "Presidential system (Nasry Asfura)" },
+      { name: "Hungary", flag: "🇭🇺", region: "Europe", capital: "Budapest", currency: "Hungarian forint (Ft · HUF)", president: "András Baka", primeMinister: "Péter Magyar" },
+      { name: "Iceland", flag: "🇮🇸", region: "Europe", capital: "Reykjavík", currency: "Icelandic króna (kr · ISK)", president: "Halla Tómasdóttir", primeMinister: "Kristrún Frostadóttir" },
+      { name: "India", flag: "🇮🇳", region: "Asia", capital: "New Delhi", currency: "Indian rupee (₹ · INR)", president: "Droupadi Murmu", primeMinister: "Narendra Modi" },
+      { name: "Indonesia", flag: "🇮🇩", region: "Asia", capital: "Jakarta", currency: "Indonesian rupiah (Rp · IDR)", president: "Prabowo Subianto", primeMinister: "Presidential system (Prabowo Subianto)" },
+      { name: "Iran", flag: "🇮🇷", region: "Asia", capital: "Tehran", currency: "Iranian rial (Rl · IRR)", president: "Mojtaba Khamenei (Supreme Leader) / Masoud Pezeshkian (President)", primeMinister: "Presidential system (Masoud Pezeshkian)" },
+      { name: "Iraq", flag: "🇮🇶", region: "Asia", capital: "Baghdad", currency: "Iraqi dinar (ID · IQD)", president: "Nizar Amidi", primeMinister: "Ali al-Zaidi" },
+      { name: "Ireland", flag: "🇮🇪", region: "Europe", capital: "Dublin", currency: "Euro (€ · EUR)", president: "Catherine Connolly", primeMinister: "Micheál Martin (Taoiseach)" },
+      { name: "Israel", flag: "🇮🇱", region: "Asia", capital: "Jerusalem", currency: "Israeli new shekel (₪ · ILS)", president: "Isaac Herzog", primeMinister: "Benjamin Netanyahu (Caretaker)" },
+      { name: "Italy", flag: "🇮🇹", region: "Europe", capital: "Rome", currency: "Euro (€ · EUR)", president: "Sergio Mattarella", primeMinister: "Giorgia Meloni" },
+      { name: "Ivory Coast", flag: "🇨🇮", region: "Africa", capital: "Yamoussoukro", currency: "West African CFA franc (F.CFA · XOF)", president: "Alassane Ouattara", primeMinister: "Robert Beugré Mambé" },
+      { name: "Jamaica", flag: "🇯🇲", region: "Americas", capital: "Kingston", currency: "Jamaican dollar ($ · JMD)", president: "King Charles III (Gov.-Gen. Patrick Allen)", primeMinister: "Andrew Holness" },
+      { name: "Japan", flag: "🇯🇵", region: "Asia", capital: "Tokyo", currency: "Japanese yen (¥ · JPY)", president: "Emperor Naruhito", primeMinister: "Sanae Takaichi" },
+      { name: "Jordan", flag: "🇯🇴", region: "Asia", capital: "Amman", currency: "Jordanian dinar (JD · JOD)", president: "King Abdullah II", primeMinister: "Jafar Hassan" },
+      { name: "Kazakhstan", flag: "🇰🇿", region: "Asia", capital: "Astana", currency: "Kazakhstani tenge (₸ · KZT)", president: "Kassym-Jomart Tokayev", primeMinister: "Oljas Bektenov" },
+      { name: "Kenya", flag: "🇰🇪", region: "Africa", capital: "Nairobi", currency: "Kenyan shilling (Sh · KES)", president: "William Ruto", primeMinister: "Presidential system (William Ruto)" },
+      { name: "Kiribati", flag: "🇰🇮", region: "Oceania", capital: "South Tarawa", currency: "Australian dollar ($ · AUD)", president: "Taneti Maamau", primeMinister: "Presidential system (Taneti Maamau)" },
+      { name: "Kosovo", flag: "🇽🇰", region: "Europe", capital: "Pristina", currency: "Euro (€ · EUR)", president: "Justina Shiroka Pula", primeMinister: "Albin Kurti" },
+      { name: "Kuwait", flag: "🇰🇼", region: "Asia", capital: "Kuwait City", currency: "Kuwaiti dinar (KD · KWD)", president: "Emir Mishal Al-Ahmad Al-Jaber Al-Sabah", primeMinister: "Ahmad Al-Abdullah Al-Sabah" },
+      { name: "Kyrgyzstan", flag: "🇰🇬", region: "Asia", capital: "Bishkek", currency: "Kyrgyz som (⃀ · KGS)", president: "Sadyr Japarov", primeMinister: "Presidential system (Sadyr Japarov)" },
+      { name: "Laos", flag: "🇱🇦", region: "Asia", capital: "Vientiane", currency: "Lao kip (₭ · LAK)", president: "Thongloun Sisoulith", primeMinister: "Saleumxay Kommasith" },
+      { name: "Latvia", flag: "🇱🇻", region: "Europe", capital: "Riga", currency: "Euro (€ · EUR)", president: "Edgars Rinkēvičs", primeMinister: "Andris Kulbergs" },
+      { name: "Lebanon", flag: "🇱🇧", region: "Asia", capital: "Beirut", currency: "Lebanese pound (LL · LBP)", president: "Joseph Aoun", primeMinister: "Nawaf Salam" },
+      { name: "Lesotho", flag: "🇱🇸", region: "Africa", capital: "Maseru", currency: "Lesotho loti (L · LSL) & South African rand", president: "King Letsie III", primeMinister: "Sam Matekane" },
+      { name: "Liberia", flag: "🇱🇷", region: "Africa", capital: "Monrovia", currency: "Liberian dollar ($ · LRD) & USD", president: "Joseph Boakai", primeMinister: "Presidential system (Joseph Boakai)" },
+      { name: "Libya", flag: "🇱🇾", region: "Africa", capital: "Tripoli", currency: "Libyan dinar (LD · LYD)", president: "Mohamed al-Menfi (Chairman)", primeMinister: "Abdul Hamid Dbeibeh (GNU)" },
+      { name: "Liechtenstein", flag: "🇱🇮", region: "Europe", capital: "Vaduz", currency: "Swiss franc (Fr · CHF)", president: "Prince Hans-Adam II (Regent Alois)", primeMinister: "Brigitte Haas" },
+      { name: "Lithuania", flag: "🇱🇹", region: "Europe", capital: "Vilnius", currency: "Euro (€ · EUR)", president: "Gitanas Nausėda", primeMinister: "Mindaugas Sinkevičius" },
+      { name: "Luxembourg", flag: "🇱🇺", region: "Europe", capital: "Luxembourg", currency: "Euro (€ · EUR)", president: "Grand Duke Guillaume V", primeMinister: "Luc Frieden" },
+      { name: "Madagascar", flag: "🇲🇬", region: "Africa", capital: "Antananarivo", currency: "Malagasy ariary (Ar · MGA)", president: "Michael Randrianirina", primeMinister: "Mamitiana Rajaonarison" },
+      { name: "Malawi", flag: "🇲🇼", region: "Africa", capital: "Lilongwe", currency: "Malawian kwacha (K · MWK)", president: "Peter Mutharika", primeMinister: "Presidential system (Peter Mutharika)" },
+      { name: "Malaysia", flag: "🇲🇾", region: "Asia", capital: "Kuala Lumpur", currency: "Malaysian ringgit (RM · MYR)", president: "King Ibrahim Iskandar", primeMinister: "Anwar Ibrahim" },
+      { name: "Maldives", flag: "🇲🇻", region: "Asia", capital: "Malé", currency: "Maldivian rufiyaa (Rf · MVR)", president: "Mohamed Muizzu", primeMinister: "Presidential system (Mohamed Muizzu)" },
+      { name: "Mali", flag: "🇲🇱", region: "Africa", capital: "Bamako", currency: "West African CFA franc (F.CFA · XOF)", president: "Assimi Goita", primeMinister: "Presidential system (Assimi Goita)" },
+      { name: "Malta", flag: "🇲🇹", region: "Europe", capital: "Valletta", currency: "Euro (€ · EUR)", president: "Myriam Spiteri Debono", primeMinister: "Robert Abela" },
+      { name: "Marshall Islands", flag: "🇲🇭", region: "Oceania", capital: "Majuro", currency: "United States dollar ($ · USD)", president: "Hilda Heine", primeMinister: "Presidential system (Hilda Heine)" },
+      { name: "Mauritania", flag: "🇲🇷", region: "Africa", capital: "Nouakchott", currency: "Mauritanian ouguiya (UM · MRU)", president: "Mohamed Ould Ghazouani", primeMinister: "Mokhtar Ould Djay" },
+      { name: "Mauritius", flag: "🇲🇺", region: "Africa", capital: "Port Louis", currency: "Mauritian rupee (Rs · MUR)", president: "Dharam Gokhool", primeMinister: "Navin Ramgoolam" },
+      { name: "Mexico", flag: "🇲🇽", region: "Americas", capital: "Mexico City", currency: "Mexican peso ($ · MXN)", president: "Claudia Sheinbaum", primeMinister: "Presidential system (Claudia Sheinbaum)" },
+      { name: "Micronesia", flag: "🇫🇲", region: "Oceania", capital: "Palikir", currency: "United States dollar ($ · USD)", president: "Wesley Simina", primeMinister: "Presidential system (Wesley Simina)" },
+      { name: "Moldova", flag: "🇲🇩", region: "Europe", capital: "Chișinău", currency: "Moldovan leu (Lei · MDL)", president: "Maia Sandu", primeMinister: "Vasile Tofan" },
+      { name: "Monaco", flag: "🇲🇨", region: "Europe", capital: "Monaco", currency: "Euro (€ · EUR)", president: "Sovereign Prince Albert II", primeMinister: "Christophe Mirmand (Minister of State)" },
+      { name: "Mongolia", flag: "🇲🇳", region: "Asia", capital: "Ulaanbaatar", currency: "Mongolian tögrög (₮ · MNT)", president: "Sandagiin Byambatsogt (Acting)", primeMinister: "Nyam-Osoryn Uchral" },
+      { name: "Montenegro", flag: "🇲🇪", region: "Europe", capital: "Podgorica", currency: "Euro (€ · EUR)", president: "Jakov Milatović", primeMinister: "Milojko Spajić" },
+      { name: "Morocco", flag: "🇲🇦", region: "Africa", capital: "Rabat", currency: "Moroccan dirham (DH · MAD)", president: "King Mohammed VI", primeMinister: "Fatima Ezzahra El Mansouri" },
+      { name: "Mozambique", flag: "🇲🇿", region: "Africa", capital: "Maputo", currency: "Mozambican metical (Mt · MZN)", president: "Daniel Chapo", primeMinister: "Presidential system (Daniel Chapo)" },
+      { name: "Myanmar", flag: "🇲🇲", region: "Asia", capital: "Naypyidaw", currency: "Burmese kyat (K · MMK)", president: "Min Aung Hlaing", primeMinister: "Min Aung Hlaing" },
+      { name: "Namibia", flag: "🇳🇦", region: "Africa", capital: "Windhoek", currency: "Namibian dollar ($ · NAD) & ZAR", president: "Netumbo Nandi-Ndaitwah", primeMinister: "Presidential system (Netumbo Nandi-Ndaitwah)" },
+      { name: "Nauru", flag: "🇳🇷", region: "Oceania", capital: "Yaren (de facto)", currency: "Australian dollar ($ · AUD)", president: "David Adeang", primeMinister: "Presidential system (David Adeang)" },
+      { name: "Nepal", flag: "🇳🇵", region: "Asia", capital: "Kathmandu", currency: "Nepalese rupee (रु · NPR)", president: "Ram Chandra Paudel", primeMinister: "Balen Shah" },
+      { name: "Netherlands", flag: "🇳🇱", region: "Europe", capital: "Amsterdam", currency: "Euro (€ · EUR)", president: "King Willem-Alexander", primeMinister: "Rob Jetten" },
+      { name: "New Zealand", flag: "🇳🇿", region: "Oceania", capital: "Wellington", currency: "New Zealand dollar ($ · NZD)", president: "King Charles III (Gov.-Gen. Cindy Kiro)", primeMinister: "Christopher Luxon (Caretaker)" },
+      { name: "Nicaragua", flag: "🇳🇮", region: "Americas", capital: "Managua", currency: "Nicaraguan córdoba (C$ · NIO)", president: "Daniel Ortega & Rosario Murillo (Co-Presidents)", primeMinister: "Presidential system" },
+      { name: "Niger", flag: "🇳🇪", region: "Africa", capital: "Niamey", currency: "West African CFA franc (F.CFA · XOF)", president: "Abdourahamane Tiani (Transitional)", primeMinister: "Ali Lamine Zeine" },
+      { name: "Nigeria", flag: "🇳🇬", region: "Africa", capital: "Abuja", currency: "Nigerian naira (₦ · NGN)", president: "Bola Tinubu", primeMinister: "Presidential system (Bola Tinubu)" },
+      { name: "North Korea", flag: "🇰🇵", region: "Asia", capital: "Pyongyang", currency: "North Korean won (₩ · KPW)", president: "Kim Jong Un", primeMinister: "Pak Thae-song (Premier)" },
+      { name: "North Macedonia", flag: "🇲🇰", region: "Europe", capital: "Skopje", currency: "Macedonian denar (DEN · MKD)", president: "Gordana Siljanovska-Davkova", primeMinister: "Hristijan Mickoski" },
+      { name: "Norway", flag: "🇳🇴", region: "Europe", capital: "Oslo", currency: "Norwegian krone (kr · NOK)", president: "King Haakon VIII", primeMinister: "Jonas Gahr Støre" },
+      { name: "Oman", flag: "🇴🇲", region: "Asia", capital: "Muscat", currency: "Omani rial (OMR)", president: "Sultan Haitham bin Tariq", primeMinister: "Haitham bin Tariq" },
+      { name: "Pakistan", flag: "🇵🇰", region: "Asia", capital: "Islamabad", currency: "Pakistani rupee (Rs · PKR)", president: "Asif Ali Zardari", primeMinister: "Shehbaz Sharif" },
+      { name: "Palau", flag: "🇵🇼", region: "Oceania", capital: "Ngerulmud", currency: "United States dollar ($ · USD)", president: "Surangel Whipps Jr.", primeMinister: "Presidential system (Surangel Whipps Jr.)" },
+      { name: "Palestine", flag: "🇵🇸", region: "Asia", capital: "Jerusalem / Ramallah", currency: "Israeli new shekel (₪ · ILS) & JOD / EGP", president: "Mahmoud Abbas", primeMinister: "Mohammad Mustafa" },
+      { name: "Panama", flag: "🇵🇦", region: "Americas", capital: "Panama City", currency: "Panamanian balboa (B/ · PAB) & USD", president: "José Raúl Mulino", primeMinister: "Presidential system (José Raúl Mulino)" },
+      { name: "Papua New Guinea", flag: "🇵🇬", region: "Oceania", capital: "Port Moresby", currency: "Papua New Guinean kina (K · PGK)", president: "King Charles III (Gov.-Gen. Bob Dadae)", primeMinister: "James Marape" },
+      { name: "Paraguay", flag: "🇵🇾", region: "Americas", capital: "Asunción", currency: "Paraguayan guaraní (₲ · PYG)", president: "Pedro Alliana", primeMinister: "Presidential system (Pedro Alliana)" },
+      { name: "Peru", flag: "🇵🇪", region: "Americas", capital: "Lima", currency: "Peruvian sol (S/ · PEN)", president: "Keiko Fujimori", primeMinister: "Presidential system (Keiko Fujimori)" },
+      { name: "Philippines", flag: "🇵🇭", region: "Asia", capital: "Manila", currency: "Philippine peso (₱ · PHP)", president: "Bongbong Marcos", primeMinister: "Presidential system (Bongbong Marcos)" },
+      { name: "Poland", flag: "🇵🇱", region: "Europe", capital: "Warsaw", currency: "Polish złoty (zł · PLN)", president: "Karol Nawrocki", primeMinister: "Donald Tusk" },
+      { name: "Portugal", flag: "🇵🇹", region: "Europe", capital: "Lisbon", currency: "Euro (€ · EUR)", president: "António José Seguro", primeMinister: "Luís Montenegro" },
+      { name: "Qatar", flag: "🇶🇦", region: "Asia", capital: "Doha", currency: "Qatari riyal (QR · QAR)", president: "Emir Tamim bin Hamad Al Thani", primeMinister: "Mohammed bin Abdulrahman bin Jassim Al Thani" },
+      { name: "Romania", flag: "🇷🇴", region: "Europe", capital: "Bucharest", currency: "Romanian leu (Lei · RON)", president: "Nicușor Dan", primeMinister: "Luca Niculescu" },
+      { name: "Russia", flag: "🇷🇺", region: "Europe", capital: "Moscow", currency: "Russian ruble (₽ · RUB)", president: "Vladimir Putin", primeMinister: "Mikhail Mishustin" },
+      { name: "Rwanda", flag: "🇷🇼", region: "Africa", capital: "Kigali", currency: "Rwandan franc (FRw · RWF)", president: "Paul Kagame", primeMinister: "Justin Nsengiyumva" },
+      { name: "Saint Kitts and Nevis", flag: "🇰🇳", region: "Americas", capital: "Basseterre", currency: "Eastern Caribbean dollar (EC$ · XCD)", president: "King Charles III (Gov.-Gen. Marcella Liburd)", primeMinister: "Terrance Drew" },
+      { name: "Saint Lucia", flag: "🇱🇨", region: "Americas", capital: "Castries", currency: "Eastern Caribbean dollar (EC$ · XCD)", president: "King Charles III (Acting Gov.-Gen. Felix Finisterre)", primeMinister: "Philip J. Pierre" },
+      { name: "Saint Vincent and the Grenadines", flag: "🇻🇨", region: "Americas", capital: "Kingstown", currency: "Eastern Caribbean dollar (EC$ · XCD)", president: "King Charles III (Gov.-Gen. Stanley John)", primeMinister: "Godwin Friday" },
+      { name: "Samoa", flag: "🇼🇸", region: "Oceania", capital: "Apia", currency: "Samoan tālā ($ · WST)", president: "Tuimalealiʻifano Vaʻaletoʻa Sualauvi II", primeMinister: "Laʻauli Leuatea Schmidt" },
+      { name: "San Marino", flag: "🇸🇲", region: "Europe", capital: "San Marino", currency: "Euro (€ · EUR)", president: "Gerardo Giovagnoli & William Casali (Captains Regent)", primeMinister: "Luca Beccari (Sec. for Foreign Affairs)" },
+      { name: "São Tomé and Príncipe", flag: "🇸🇹", region: "Africa", capital: "São Tomé", currency: "São Tomé and Príncipe dobra (Db · STN)", president: "Carlos Vila Nova", primeMinister: "Américo Ramos" },
+      { name: "Saudi Arabia", flag: "🇸🇦", region: "Asia", capital: "Riyadh", currency: "Saudi riyal (SAR)", president: "King Salman", primeMinister: "Mohammed bin Salman (Crown Prince & PM)" },
+      { name: "Senegal", flag: "🇸🇳", region: "Africa", capital: "Dakar", currency: "West African CFA franc (F.CFA · XOF)", president: "Bassirou Diomaye Faye", primeMinister: "Ahmadou Al Aminou Lo" },
+      { name: "Serbia", flag: "🇷🇸", region: "Europe", capital: "Belgrade", currency: "Serbian dinar (DIN · RSD)", president: "Aleksandar Čupić (Acting)", primeMinister: "Đuro Macut" },
+      { name: "Seychelles", flag: "🇸🇨", region: "Africa", capital: "Victoria", currency: "Seychellois rupee (Rs · SCR)", president: "Patrick Herminie", primeMinister: "Presidential system (Patrick Herminie)" },
+      { name: "Sierra Leone", flag: "🇸🇱", region: "Africa", capital: "Freetown", currency: "Sierra Leonean leone (Le · SLE)", president: "Julius Maada Bio", primeMinister: "Presidential system (Julius Maada Bio)" },
+      { name: "Singapore", flag: "🇸🇬", region: "Asia", capital: "Singapore", currency: "Singapore dollar ($ · SGD)", president: "Tharman Shanmugaratnam", primeMinister: "Lawrence Wong" },
+      { name: "Slovakia", flag: "🇸🇰", region: "Europe", capital: "Bratislava", currency: "Euro (€ · EUR)", president: "Peter Pellegrini", primeMinister: "Robert Fico" },
+      { name: "Slovenia", flag: "🇸🇮", region: "Europe", capital: "Ljubljana", currency: "Euro (€ · EUR)", president: "Nataša Pirc Musar", primeMinister: "Janez Janša" },
+      { name: "Solomon Islands", flag: "🇸🇧", region: "Oceania", capital: "Honiara", currency: "Solomon Islands dollar ($ · SBD)", president: "King Charles III (Gov.-Gen. David Tiva Kapu)", primeMinister: "Matthew Wale" },
+      { name: "Somalia", flag: "🇸🇴", region: "Africa", capital: "Mogadishu", currency: "Somali shilling (Sh · SOS)", president: "Hassan Sheikh Mohamud", primeMinister: "Hamza Abdi Barre" },
+      { name: "South Africa", flag: "🇿🇦", region: "Africa", capital: "Pretoria / Cape Town / Bloemfontein", currency: "South African rand (R · ZAR)", president: "Cyril Ramaphosa", primeMinister: "Presidential system (Cyril Ramaphosa)" },
+      { name: "South Korea", flag: "🇰🇷", region: "Asia", capital: "Seoul", currency: "South Korean won (₩ · KRW)", president: "Lee Jae Myung", primeMinister: "Presidential system (Lee Jae Myung)" },
+      { name: "South Sudan", flag: "🇸🇸", region: "Africa", capital: "Juba", currency: "South Sudanese pound (SS£ · SSP)", president: "Salva Kiir", primeMinister: "Presidential system (Salva Kiir)" },
+      { name: "Spain", flag: "🇪🇸", region: "Europe", capital: "Madrid", currency: "Euro (€ · EUR)", president: "King Felipe VI", primeMinister: "Pedro Sánchez (Caretaker)" },
+      { name: "Sri Lanka", flag: "🇱🇰", region: "Asia", capital: "Sri Jayawardenepura Kotte", currency: "Sri Lankan rupee (Rs · LKR)", president: "Anura Kumara Dissanayake", primeMinister: "Presidential system (Anura Kumara Dissanayake)" },
+      { name: "Sudan", flag: "🇸🇩", region: "Africa", capital: "Khartoum", currency: "Sudanese pound (LS · SDG)", president: "Abdel Fattah al-Burhan (TSC President)", primeMinister: "Kamil Idris" },
+      { name: "Suriname", flag: "🇸🇷", region: "Americas", capital: "Paramaribo", currency: "Surinamese dollar ($ · SRD)", president: "Jennifer Geerlings-Simons", primeMinister: "Presidential system (Jennifer Geerlings-Simons)" },
+      { name: "Sweden", flag: "🇸🇪", region: "Europe", capital: "Stockholm", currency: "Swedish krona (kr · SEK)", president: "King Carl XVI Gustaf", primeMinister: "Ulf Kristersson" },
+      { name: "Switzerland", flag: "🇨🇭", region: "Europe", capital: "Bern", currency: "Swiss franc (Fr · CHF)", president: "Guy Parmelin (Federal Council)", primeMinister: "Swiss Federal Council" },
+      { name: "Syria", flag: "🇸🇾", region: "Asia", capital: "Damascus", currency: "Syrian pound (LS · SYP)", president: "Ahmed al-Sharaa", primeMinister: "Presidential system (Ahmed al-Sharaa)" },
+      { name: "Taiwan", flag: "🇹🇼", region: "Asia", capital: "Taipei", currency: "New Taiwan dollar ($ · TWD)", president: "Lai Ching-te", primeMinister: "Cho Jung-tai (Premier)" },
+      { name: "Tajikistan", flag: "🇹🇯", region: "Asia", capital: "Dushanbe", currency: "Tajikistani somoni (SM · TJS)", president: "Emomali Rahmon", primeMinister: "Qohir Rasulzoda" },
+      { name: "Tanzania", flag: "🇹🇿", region: "Africa", capital: "Dodoma", currency: "Tanzanian shilling (Sh · TZS)", president: "Samia Suluhu Hassan", primeMinister: "Presidential system (Samia Suluhu Hassan)" },
+      { name: "Thailand", flag: "🇹🇭", region: "Asia", capital: "Bangkok", currency: "Thai baht (฿ · THB)", president: "King Vajiralongkorn", primeMinister: "Anutin Charnvirakul" },
+      { name: "Timor-Leste", flag: "🇹🇱", region: "Asia", capital: "Dili", currency: "United States dollar ($ · USD)", president: "José Ramos-Horta", primeMinister: "Xanana Gusmão" },
+      { name: "Togo", flag: "🇹🇬", region: "Africa", capital: "Lomé", currency: "West African CFA franc (F.CFA · XOF)", president: "Jean-Lucien Savi de Tové", primeMinister: "Faure Gnassingbé" },
+      { name: "Tonga", flag: "🇹🇴", region: "Oceania", capital: "Nukuʻalofa", currency: "Tongan paʻanga (T$ · TOP)", president: "King Tupou VI", primeMinister: "Fatafehi Fakafānua" },
+      { name: "Trinidad and Tobago", flag: "🇹🇹", region: "Americas", capital: "Port of Spain", currency: "Trinidad and Tobago dollar ($ · TTD)", president: "Christine Kangaloo", primeMinister: "Kamla Persad-Bissessar" },
+      { name: "Tunisia", flag: "🇹🇳", region: "Africa", capital: "Tunis", currency: "Tunisian dinar (DT · TND)", president: "Kais Saied", primeMinister: "Sara Zaafarani" },
+      { name: "Turkey", flag: "🇹🇷", region: "Asia", capital: "Ankara", currency: "Turkish lira (₺ · TRY)", president: "Recep Tayyip Erdoğan", primeMinister: "Presidential system (Recep Tayyip Erdoğan)" },
+      { name: "Turkmenistan", flag: "🇹🇲", region: "Asia", capital: "Ashgabat", currency: "Turkmenistani manat (m · TMT)", president: "Serdar Berdimuhamedow", primeMinister: "Presidential system (Serdar Berdimuhamedow)" },
+      { name: "Tuvalu", flag: "🇹🇻", region: "Oceania", capital: "Funafuti", currency: "Australian dollar ($ · AUD) & Tuvaluan dollar", president: "King Charles III (Gov.-Gen. Temukisa Hauma)", primeMinister: "Feleti Teo" },
+      { name: "Uganda", flag: "🇺🇬", region: "Africa", capital: "Kampala", currency: "Ugandan shilling (Sh · UGX)", president: "Yoweri Museveni", primeMinister: "Presidential system (Yoweri Museveni)" },
+      { name: "Ukraine", flag: "🇺🇦", region: "Europe", capital: "Kyiv", currency: "Ukrainian hryvnia (₴ · UAH)", president: "Volodymyr Zelenskyy", primeMinister: "Serhii Koretskyi" },
+      { name: "United Arab Emirates", flag: "🇦🇪", region: "Asia", capital: "Abu Dhabi", currency: "UAE dirham (AED)", president: "Mohamed bin Zayed Al Nahyan", primeMinister: "Mohammed bin Rashid Al Maktoum" },
+      { name: "United Kingdom", flag: "🇬🇧", region: "Europe", capital: "London", currency: "Pound sterling (£ · GBP)", president: "King Charles III", primeMinister: "Andy Burnham" },
+      { name: "United States", flag: "🇺🇸", region: "Americas", capital: "Washington, D.C.", currency: "United States dollar ($ · USD)", president: "Donald Trump", primeMinister: "Presidential system (Donald Trump)" },
+      { name: "Uruguay", flag: "🇺🇾", region: "Americas", capital: "Montevideo", currency: "Uruguayan peso ($ · UYU)", president: "Yamandú Orsi", primeMinister: "Presidential system (Yamandú Orsi)" },
+      { name: "Uzbekistan", flag: "🇺🇿", region: "Asia", capital: "Tashkent", currency: "Uzbekistani sum (Sʻ · UZS)", president: "Shavkat Mirziyoyev", primeMinister: "Abdulla Aripov" },
+      { name: "Vanuatu", flag: "🇻🇺", region: "Oceania", capital: "Port Vila", currency: "Vanuatu vatu (VT · VUV)", president: "Nikenike Vurobaravu", primeMinister: "Jotham Napat" },
+      { name: "Vatican City", flag: "🇻🇦", region: "Europe", capital: "Vatican City", currency: "Euro (€ · EUR)", president: "Pope Leo XIV", primeMinister: "Raffaella Petrini (Gov. President)" },
+      { name: "Venezuela", flag: "🇻🇪", region: "Americas", capital: "Caracas", currency: "Venezuelan bolívar (Bs.S · VES)", president: "Delcy Rodríguez (Acting)", primeMinister: "Presidential system (Delcy Rodríguez)" },
+      { name: "Vietnam", flag: "🇻🇳", region: "Asia", capital: "Hanoi", currency: "Vietnamese đồng (₫ · VND)", president: "Tô Lâm", primeMinister: "Lê Minh Hưng" },
+      { name: "Yemen", flag: "🇾🇪", region: "Asia", capital: "Sana'a / Aden", currency: "Yemeni rial (Rl · YER)", president: "Rashad al-Alimi (PLC President)", primeMinister: "Shaya al-Zindani" },
+      { name: "Zambia", flag: "🇿🇲", region: "Africa", capital: "Lusaka", currency: "Zambian kwacha (K · ZMW)", president: "Hakainde Hichilema", primeMinister: "Presidential system (Hakainde Hichilema)" },
+      { name: "Zimbabwe", flag: "🇿🇼", region: "Africa", capital: "Harare", currency: "Zimbabwe gold (ZiG · ZWG)", president: "Emmerson Mnangagwa", primeMinister: "Presidential system (Emmerson Mnangagwa)" }
+    ];
+
+    // Grounded Earth Geographical General Knowledge Dataset
+    const GEO_FACTS = [
+      {
+        id: 1,
+        category: "Deserts & Extremes",
+        emoji: "🏜️",
+        question: "Which is the largest desert in the world?",
+        answer: "Antarctica (cold desert); Sahara is the largest hot desert",
+        detail: "Antarctica is technically Earth's largest desert because it is cold and dry. The Sahara Desert in North Africa is the world's largest hot desert, covering about 9.2 million sq km.",
+        options: ["Antarctica (Sahara for hot desert)", "Gobi Desert", "Kalahari Desert", "Arabian Desert"]
+      },
+      {
+        id: 2,
+        category: "Mountains & Land",
+        emoji: "🏔️",
+        question: "Which is the highest mountain on Earth?",
+        answer: "Mount Everest (8,848–8,849 m)",
+        detail: "Located on the border of Nepal and China in the Himalayas, Mount Everest is Earth's highest peak above sea level at approximately 8,848–8,849 meters (29,032 ft).",
+        options: ["Mount Everest", "K2", "Kangchenjunga", "Mount Kilimanjaro"]
+      },
+      {
+        id: 3,
+        category: "Oceans & Water",
+        emoji: "🌊",
+        question: "Which is the deepest ocean and deepest point on Earth?",
+        answer: "Pacific Ocean — Mariana Trench (Challenger Deep, ~11,034 m)",
+        detail: "The Pacific Ocean is both the largest (~155.6 million sq km) and deepest ocean. Its Mariana Trench contains Challenger Deep, reaching over 11,000 meters (~11,034 m) deep.",
+        options: ["Pacific Ocean (Mariana Trench)", "Atlantic Ocean (Puerto Rico Trench)", "Indian Ocean (Java Trench)", "Arctic Ocean"]
+      },
+      {
+        id: 4,
+        category: "Oceans & Water",
+        emoji: "🏞️",
+        question: "Which is the longest river in the world?",
+        answer: "The Nile River (~6,650–6,695 km)",
+        detail: "Flowing northward through 11 African countries into the Mediterranean Sea, the Nile is credited as the world's longest river, closely followed by the Amazon.",
+        options: ["Nile River", "Amazon River", "Yangtze River", "Mississippi River"]
+      },
+      {
+        id: 5,
+        category: "Oceans & Water",
+        emoji: "💧",
+        question: "Which is the largest river by water volume?",
+        answer: "The Amazon River (~209,000 m³/s)",
+        detail: "Originating in the Andes Mountains of Peru and flowing through Brazil into the Atlantic Ocean, the Amazon carries more water than any other river on Earth.",
+        options: ["Amazon River", "Congo River", "Nile River", "Ganges River"]
+      },
+      {
+        id: 6,
+        category: "Oceans & Water",
+        emoji: "🫧",
+        question: "Which is the largest lake in the world?",
+        answer: "The Caspian Sea",
+        detail: "Shared by five countries between Europe and Asia, the Caspian Sea is the world's largest inland body of water (lake) by surface area.",
+        options: ["Caspian Sea", "Lake Superior", "Lake Victoria", "Lake Baikal"]
+      },
+      {
+        id: 7,
+        category: "Oceans & Water",
+        emoji: "🧊",
+        question: "Which is the deepest lake on Earth?",
+        answer: "Lake Baikal (Russia)",
+        detail: "Located in Siberia, Russia, Lake Baikal is the world's deepest freshwater lake.",
+        options: ["Lake Baikal", "Lake Tanganyika", "Caspian Sea", "Lake Superior"]
+      },
+      {
+        id: 8,
+        category: "Oceans & Water",
+        emoji: "💦",
+        question: "Which is the largest freshwater lake by surface area?",
+        answer: "Lake Superior (North America)",
+        detail: "Part of the Great Lakes on the Canada–United States border, Lake Superior is the largest freshwater lake by surface area.",
+        options: ["Lake Superior", "Lake Victoria", "Lake Huron", "Lake Baikal"]
+      },
+      {
+        id: 9,
+        category: "Mountains & Land",
+        emoji: "🌏",
+        question: "Which is the largest continent on Earth?",
+        answer: "Asia (~30% of Earth's land area)",
+        detail: "Covering about 44.6 million sq km and home to roughly 60% of the world's population, Asia is Earth's largest and most populous continent.",
+        options: ["Asia", "Africa", "North America", "Europe"]
+      },
+      {
+        id: 10,
+        category: "Mountains & Land",
+        emoji: "🦘",
+        question: "Which is the smallest continent on Earth?",
+        answer: "Australia",
+        detail: "Located entirely in the Southern Hemisphere and surrounded by oceans, Australia is the smallest continent and is often called the island continent.",
+        options: ["Australia", "Europe", "Antarctica", "South America"]
+      },
+      {
+        id: 11,
+        category: "Mountains & Land",
+        emoji: "🏝️",
+        question: "Which is the largest island in the world?",
+        answer: "Greenland (~2.2 million sq km)",
+        detail: "Located in the North Atlantic / Arctic region as an autonomous territory of Denmark, Greenland is the world's largest island (not counting continental Australia).",
+        options: ["Greenland", "New Guinea", "Borneo", "Madagascar"]
+      },
+      {
+        id: 12,
+        category: "Deserts & Extremes",
+        emoji: "🗺️",
+        question: "Which are the largest and smallest countries by area?",
+        answer: "Russia (largest, ~17.1M sq km) & Vatican City (smallest)",
+        detail: "Russia spans 11.5% of global land area, while Vatican City (the Holy See) inside Rome, Italy is the world's smallest sovereign state.",
+        options: ["Russia & Vatican City", "Canada & Monaco", "China & San Marino", "United States & Nauru"]
+      },
+      {
+        id: 13,
+        category: "Oceans & Water",
+        emoji: "🌈",
+        question: "Which is the highest waterfall in the world?",
+        answer: "Angel Falls (Venezuela)",
+        detail: "Located in Canaima National Park, Venezuela, Angel Falls is the world's highest uninterrupted waterfall.",
+        options: ["Angel Falls", "Niagara Falls", "Victoria Falls", "Iguazu Falls"]
+      },
+      {
+        id: 14,
+        category: "Mountains & Land",
+        emoji: "⛰️",
+        question: "Which is the longest continental mountain range?",
+        answer: "The Andes Mountains (South America)",
+        detail: "Stretching along the western coast of South America, the Andes form the longest above-water mountain range on Earth.",
+        options: ["Andes Mountains", "Himalayas", "Rocky Mountains", "Alps"]
+      },
+      {
+        id: 15,
+        category: "Deserts & Extremes",
+        emoji: "🏙️",
+        question: "Which is the highest capital city in the world?",
+        answer: "La Paz, Bolivia (>3,300 m elevation)",
+        detail: "La Paz, Bolivia's administrative capital, sits over 11,000 feet (3,300+ meters) above sea level in the Andes.",
+        options: ["La Paz, Bolivia", "Quito, Ecuador", "Kathmandu, Nepal", "Thimphu, Bhutan"]
+      },
+      {
+        id: 16,
+        category: "Deserts & Extremes",
+        emoji: "🧂",
+        question: "What is the lowest point on Earth's land surface?",
+        answer: "The Dead Sea depression (~ -409 m)",
+        detail: "Bordered by Jordan and Israel/West Bank, the Dead Sea shoreline is the lowest land elevation on Earth.",
+        options: ["Dead Sea depression", "Death Valley", "Caspian Depression", "Turpan Depression"]
+      },
+      {
+        id: 17,
+        category: "Oceans & Water",
+        emoji: "⚓",
+        question: "Which is the largest sea in the world?",
+        answer: "The Arabian Sea (~3.8 million sq km)",
+        detail: "Located in the northern Indian Ocean between the Arabian Peninsula and India, the Arabian Sea spans roughly 3.8 million sq km.",
+        options: ["Arabian Sea", "Mediterranean Sea", "Caribbean Sea", "Red Sea"]
+      },
+      {
+        id: 18,
+        category: "Deserts & Extremes",
+        emoji: "🌬️",
+        question: "What are the two main gases in Earth's atmosphere?",
+        answer: "Nitrogen (~78%) and Oxygen (~21%)",
+        detail: "Earth's atmosphere extends roughly 1,600 km and is composed of about 78% nitrogen, 21% oxygen, and ~1% other gases like argon and carbon dioxide.",
+        options: ["Nitrogen (78%) & Oxygen (21%)", "Oxygen (78%) & Carbon Dioxide (21%)", "Hydrogen (78%) & Helium (21%)", "Nitrogen (50%) & Oxygen (50%)"]
+      },
+      {
+        id: 19,
+        category: "Oceans & Water",
+        emoji: "🌊",
+        question: "Which is the deepest river in the world?",
+        answer: "The Congo River (220 m max depth)",
+        detail: "Flowing through Central Africa to the Atlantic Ocean, the Congo River reaches depths of up to 220 meters.",
+        options: ["Congo River", "Amazon River", "Yangtze River", "Nile River"]
+      },
+      {
+        id: 20,
+        category: "Oceans & Water",
+        emoji: "🌉",
+        question: "Which is the widest river in the world?",
+        answer: "The Lena River (up to 15 km wide)",
+        detail: "Rising in the Baikal Mountains of Russia and flowing into the Laptev Sea, the Lena River reaches widths of around 15 km, followed by the Amazon (11 km).",
+        options: ["Lena River", "Amazon River", "Brahmaputra River", "Ganges River"]
+      },
+      {
+        id: 21,
+        category: "Deserts & Extremes",
+        emoji: "🛣️",
+        question: "Which is the longest highway system in the world?",
+        answer: "The Pan-American Highway (Alaska to Argentina)",
+        detail: "Stretching across North, Central, and South America from Alaska to Argentina, the Pan-American Highway is the world's longest highway system.",
+        options: ["Pan-American Highway", "Trans-Siberian Highway", "Route 66", "Asian Highway 1"]
+      },
+      {
+        id: 22,
+        category: "Straits & Key Lines",
+        emoji: "🧭",
+        question: "Which strait separates India and Sri Lanka?",
+        answer: "The Palk Strait",
+        detail: "The Palk Strait connects the Bay of Bengal with the Gulf of Mannar between southeastern India and northern Sri Lanka.",
+        options: ["Palk Strait", "Strait of Malacca", "Strait of Hormuz", "Bering Strait"]
+      },
+      {
+        id: 23,
+        category: "Straits & Key Lines",
+        emoji: "⛵",
+        question: "Which strait separates Europe (Spain) and Africa (Morocco)?",
+        answer: "The Strait of Gibraltar",
+        detail: "Connecting the Atlantic Ocean to the Mediterranean Sea, the Strait of Gibraltar separates southern Spain from northern Morocco.",
+        options: ["Strait of Gibraltar", "Bering Strait", "Strait of Malacca", "Palk Strait"]
+      },
+      {
+        id: 24,
+        category: "Straits & Key Lines",
+        emoji: "🌐",
+        question: "Which is the only continent crossed by the Equator, Tropic of Cancer, and Tropic of Capricorn?",
+        answer: "Africa",
+        detail: "Africa spans both the Northern and Southern Hemispheres, making it the only continent through which all three major latitude lines pass.",
+        options: ["Africa", "Asia", "South America", "Australia"]
+      }
+    ];
+
+    const VERIFIED_POPULATIONS = {"India": 1454918975, "China": 1469671211, "United States": 335893238, "Indonesia": 285633812, "Pakistan": 255300000, "Nigeria": 232679478, "Brazil": 203080756, "Bangladesh": 178562364, "Russia": 146150789, "Mexico": 129713690, "Japan": 123753041, "Philippines": 115843670, "Ethiopia": 109499000, "Egypt": 105914499, "Vietnam": 102300000, "Congo, Democratic Republic of the": 98370000, "Turkey": 85372377, "Iran": 85000000, "Germany": 84552242, "United Kingdom": 69483939, "France": 68449000, "Thailand": 65990480, "Tanzania": 65070448, "South Africa": 62027503, "Italy": 59342867, "Myanmar": 56712559, "Colombia": 52695952, "Kenya": 52428290, "South Korea": 51717590, "Uganda": 50015093, "Spain": 48692804, "Argentina": 47067441, "Algeria": 46700000, "Iraq": 44414800, "Sudan": 41984500, "Canada": 41012563, "Poland": 37582000, "Morocco": 37369652, "Uzbekistan": 36963262, "Ukraine": 36700000, "Angola": 35121734, "Afghanistan": 34262840, "Peru": 34038457, "Malaysia": 33980600, "Mozambique": 32419747, "Saudi Arabia": 32175224, "Yemen": 31888698, "Ghana": 30832019, "Madagascar": 30811969, "Nepal": 29651055, "Ivory Coast": 29389150, "Cameroon": 28758503, "Venezuela": 28302000, "Australia": 27282542, "North Korea": 26498823, "Niger": 26312034, "Burkina Faso": 23409015, "Taiwan": 23213962, "Sri Lanka": 23103565, "Syria": 22923000, "Mali": 22395489, "Malawi": 21655286, "Guatemala": 18406359, "Netherlands": 18080943, "Rwanda": 14256567, "Burundi": 14047786, "Belgium": 11738764, "Haiti": 11772557, "Dominican Republic": 11427557, "Israel": 10148000, "Togo": 9515236, "Switzerland": 8921981, "El Salvador": 6338193, "Singapore": 6110200, "Lebanon": 5805962, "Palestine": 5371230, "Kuwait": 4934508, "Qatar": 3048423, "Jamaica": 2839175, "Gambia": 2759988, "Bahrain": 1607049, "Trinidad and Tobago": 1507782, "Mauritius": 1271169, "Luxembourg": 673036, "Malta": 539607, "Maldives": 527799, "Barbados": 282468, "S\u00e3o Tom\u00e9 and Pr\u00edncipe": 235537, "Saint Lucia": 179744, "Seychelles": 130419, "Grenada": 117208, "Saint Vincent and the Grenadines": 109296, "Antigua and Barbuda": 93772, "Andorra": 81938, "Saint Kitts and Nevis": 46843, "Liechtenstein": 39870, "Monaco": 38857, "Marshall Islands": 37548, "San Marino": 33581, "Nauru": 11947, "Tuvalu": 9646, "Vatican City": 882};
+    const LIVE_COUNTRY_CACHE = {};
+    const COUNTRY_TIMEZONES = {"Afghanistan": "Asia/Kabul", "Albania": "Europe/Tirane", "Algeria": "Africa/Algiers", "Andorra": "Europe/Andorra", "Angola": "Africa/Luanda", "Antigua and Barbuda": "America/Antigua", "Argentina": "America/Argentina/Buenos_Aires", "Armenia": "Asia/Yerevan", "Australia": "Australia/Sydney", "Austria": "Europe/Vienna", "Azerbaijan": "Asia/Baku", "Bahamas": "America/Nassau", "Bahrain": "Asia/Bahrain", "Bangladesh": "Asia/Dhaka", "Barbados": "America/Barbados", "Belarus": "Europe/Minsk", "Belgium": "Europe/Brussels", "Belize": "America/Belize", "Benin": "Africa/Porto-Novo", "Bhutan": "Asia/Thimphu", "Bolivia": "America/La_Paz", "Bosnia and Herzegovina": "Europe/Sarajevo", "Botswana": "Africa/Gaborone", "Brazil": "America/Sao_Paulo", "Brunei": "Asia/Brunei", "Bulgaria": "Europe/Sofia", "Burkina Faso": "Africa/Ouagadougou", "Burundi": "Africa/Bujumbura", "Cambodia": "Asia/Phnom_Penh", "Cameroon": "Africa/Douala", "Canada": "America/Toronto", "Cape Verde": "Atlantic/Cape_Verde", "Central African Republic": "Africa/Bangui", "Chad": "Africa/Ndjamena", "Chile": "America/Santiago", "China": "Asia/Shanghai", "Colombia": "America/Bogota", "Comoros": "Indian/Comoro", "Congo, Democratic Republic of the": "Africa/Kinshasa", "Congo, Republic of the": "Africa/Brazzaville", "Costa Rica": "America/Costa_Rica", "Croatia": "Europe/Zagreb", "Cuba": "America/Havana", "Cyprus": "Asia/Nicosia", "Czech Republic": "Europe/Prague", "Denmark": "Europe/Copenhagen", "Djibouti": "Africa/Djibouti", "Dominica": "America/Dominica", "Dominican Republic": "America/Santo_Domingo", "Ecuador": "America/Guayaquil", "Egypt": "Africa/Cairo", "El Salvador": "America/El_Salvador", "Equatorial Guinea": "Africa/Malabo", "Eritrea": "Africa/Asmara", "Estonia": "Europe/Tallinn", "Eswatini": "Africa/Mbabane", "Ethiopia": "Africa/Addis_Ababa", "Fiji": "Pacific/Fiji", "Finland": "Europe/Helsinki", "France": "Europe/Paris", "Gabon": "Africa/Libreville", "Gambia": "Africa/Banjul", "Georgia": "Asia/Tbilisi", "Germany": "Europe/Berlin", "Ghana": "Africa/Accra", "Greece": "Europe/Athens", "Grenada": "America/Grenada", "Guatemala": "America/Guatemala", "Guinea": "Africa/Conakry", "Guinea-Bissau": "Africa/Bissau", "Guyana": "America/Guyana", "Haiti": "America/Port-au-Prince", "Honduras": "America/Tegucigalpa", "Hungary": "Europe/Budapest", "Iceland": "Atlantic/Reykjavik", "India": "Asia/Kolkata", "Indonesia": "Asia/Jakarta", "Iran": "Asia/Tehran", "Iraq": "Asia/Baghdad", "Ireland": "Europe/Dublin", "Israel": "Asia/Jerusalem", "Italy": "Europe/Rome", "Ivory Coast": "Africa/Abidjan", "Jamaica": "America/Jamaica", "Japan": "Asia/Tokyo", "Jordan": "Asia/Amman", "Kazakhstan": "Asia/Almaty", "Kenya": "Africa/Nairobi", "Kiribati": "Pacific/Tarawa", "Kosovo": "Europe/Belgrade", "Kuwait": "Asia/Kuwait", "Kyrgyzstan": "Asia/Bishkek", "Laos": "Asia/Vientiane", "Latvia": "Europe/Riga", "Lebanon": "Asia/Beirut", "Lesotho": "Africa/Maseru", "Liberia": "Africa/Monrovia", "Libya": "Africa/Tripoli", "Liechtenstein": "Europe/Vaduz", "Lithuania": "Europe/Vilnius", "Luxembourg": "Europe/Luxembourg", "Madagascar": "Indian/Antananarivo", "Malawi": "Africa/Blantyre", "Malaysia": "Asia/Kuala_Lumpur", "Maldives": "Indian/Maldives", "Mali": "Africa/Bamako", "Malta": "Europe/Malta", "Marshall Islands": "Pacific/Majuro", "Mauritania": "Africa/Nouakchott", "Mauritius": "Indian/Mauritius", "Mexico": "America/Mexico_City", "Micronesia": "Pacific/Pohnpei", "Moldova": "Europe/Chisinau", "Monaco": "Europe/Monaco", "Mongolia": "Asia/Ulaanbaatar", "Montenegro": "Europe/Podgorica", "Morocco": "Africa/Casablanca", "Mozambique": "Africa/Maputo", "Myanmar": "Asia/Yangon", "Namibia": "Africa/Windhoek", "Nauru": "Pacific/Nauru", "Nepal": "Asia/Kathmandu", "Netherlands": "Europe/Amsterdam", "New Zealand": "Pacific/Auckland", "Nicaragua": "America/Managua", "Niger": "Africa/Niamey", "Nigeria": "Africa/Lagos", "North Korea": "Asia/Pyongyang", "North Macedonia": "Europe/Skopje", "Norway": "Europe/Oslo", "Oman": "Asia/Muscat", "Pakistan": "Asia/Karachi", "Palau": "Pacific/Palau", "Palestine": "Asia/Hebron", "Panama": "America/Panama", "Papua New Guinea": "Pacific/Port_Moresby", "Paraguay": "America/Asuncion", "Peru": "America/Lima", "Philippines": "Asia/Manila", "Poland": "Europe/Warsaw", "Portugal": "Europe/Lisbon", "Qatar": "Asia/Qatar", "Romania": "Europe/Bucharest", "Russia": "Europe/Moscow", "Rwanda": "Africa/Kigali", "Saint Kitts and Nevis": "America/St_Kitts", "Saint Lucia": "America/St_Lucia", "Saint Vincent and the Grenadines": "America/St_Vincent", "Samoa": "Pacific/Apia", "San Marino": "Europe/San_Marino", "São Tomé and Príncipe": "Africa/Sao_Tome", "Saudi Arabia": "Asia/Riyadh", "Senegal": "Africa/Dakar", "Serbia": "Europe/Belgrade", "Seychelles": "Indian/Mahe", "Sierra Leone": "Africa/Freetown", "Singapore": "Asia/Singapore", "Slovakia": "Europe/Bratislava", "Slovenia": "Europe/Ljubljana", "Solomon Islands": "Pacific/Guadalcanal", "Somalia": "Africa/Mogadishu", "South Africa": "Africa/Johannesburg", "South Korea": "Asia/Seoul", "South Sudan": "Africa/Juba", "Spain": "Europe/Madrid", "Sri Lanka": "Asia/Colombo", "Sudan": "Africa/Khartoum", "Suriname": "America/Paramaribo", "Sweden": "Europe/Stockholm", "Switzerland": "Europe/Zurich", "Syria": "Asia/Damascus", "Taiwan": "Asia/Taipei", "Tajikistan": "Asia/Dushanbe", "Tanzania": "Africa/Dar_es_Salaam", "Thailand": "Asia/Bangkok", "Timor-Leste": "Asia/Dili", "Togo": "Africa/Lome", "Tonga": "Pacific/Tongatapu", "Trinidad and Tobago": "America/Port_of_Spain", "Tunisia": "Africa/Tunis", "Turkey": "Europe/Istanbul", "Turkmenistan": "Asia/Ashgabat", "Tuvalu": "Pacific/Funafuti", "Uganda": "Africa/Kampala", "Ukraine": "Europe/Kyiv", "United Arab Emirates": "Asia/Dubai", "United Kingdom": "Europe/London", "United States": "America/New_York", "Uruguay": "America/Montevideo", "Uzbekistan": "Asia/Tashkent", "Vanuatu": "Pacific/Efate", "Vatican City": "Europe/Vatican", "Venezuela": "America/Caracas", "Vietnam": "Asia/Ho_Chi_Minh", "Yemen": "Asia/Aden", "Zambia": "Africa/Lusaka", "Zimbabwe": "Africa/Harare"};
+
+    // App State
+    const state = {
+      activePage: "home",
+      searchQuery: "",
+      regionFilter: "All",
+      selectedCountry: null,
+      gkCategory: "All",
+      gkSearch: "",
+      quizTopic: "All",
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      quizOrder: [],
+      clockTimer: null
+    };
+
+    // DOM Elements
+    const homePage = document.getElementById("homePage");
+    const countryPage = document.getElementById("countryPage");
+    const cpFlag = document.getElementById("cpFlag");
+    const cpFlagImg = document.getElementById("cpFlagImg");
+    const cpName = document.getElementById("cpName");
+    const cpRegion = document.getElementById("cpRegion");
+    const cpOfficialName = document.getElementById("cpOfficialName");
+    const cpCapital = document.getElementById("cpCapital");
+    const cpCurrency = document.getElementById("cpCurrency");
+    const cpPresident = document.getElementById("cpPresident");
+    const cpPM = document.getElementById("cpPM");
+    const cpTimeLabel = document.getElementById("cpTimeLabel");
+    const cpLocalTime = document.getElementById("cpLocalTime");
+    const cpLocalDate = document.getElementById("cpLocalDate");
+    const cpTimezoneName = document.getElementById("cpTimezoneName");
+    const cpIndiaTime = document.getElementById("cpIndiaTime");
+    const cpIndiaDate = document.getElementById("cpIndiaDate");
+    const cpTimeDiff = document.getElementById("cpTimeDiff");
+    const cpTimeDiffDetail = document.getElementById("cpTimeDiffDetail");
+    const cpGkHeading = document.getElementById("cpGkHeading");
+    const cpGkStatus = document.getElementById("cpGkStatus");
+    const cpGkGrid = document.getElementById("cpGkGrid");
+    const goHomeBottomBtn = document.getElementById("goHomeBottomBtn");
+
+    const settingsPage = document.getElementById("settingsPage");
+    const mapPage = document.getElementById("mapPage");
+    const mapToggleBtn = document.getElementById("mapToggleBtn");
+    const mapBtnLabel = document.getElementById("mapBtnLabel");
+    const mapBackHomeBtn = document.getElementById("mapBackHomeBtn");
+    const mapGoHomeBottomBtn = document.getElementById("mapGoHomeBottomBtn");
+    const mapZoomInBtn = document.getElementById("mapZoomInBtn");
+    const mapZoomOutBtn = document.getElementById("mapZoomOutBtn");
+    const mapResetZoomBtn = document.getElementById("mapResetZoomBtn");
+    const mapStatus = document.getElementById("mapStatus");
+    const worldMapContainer = document.getElementById("worldMapContainer");
+    const mapTooltip = document.getElementById("mapTooltip");
+    const brandHomeBtn = document.getElementById("brandHomeBtn");
+    const settingsToggleBtn = document.getElementById("settingsToggleBtn");
+    const settingsIcon = document.getElementById("settingsIcon");
+    const settingsBtnLabel = document.getElementById("settingsBtnLabel");
+
+    const countrySearchInput = document.getElementById("countrySearchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const searchDropdown = document.getElementById("searchDropdown");
+    const countrySelectDropdown = document.getElementById("countrySelectDropdown");
+
+    const spotlightSection = document.getElementById("spotlightSection");
+    const spotFlag = document.getElementById("spotFlag");
+    const spotName = document.getElementById("spotName");
+    const spotRegion = document.getElementById("spotRegion");
+    const spotCapital = document.getElementById("spotCapital");
+    const spotCurrency = document.getElementById("spotCurrency");
+    const spotPresident = document.getElementById("spotPresident");
+    const spotPM = document.getElementById("spotPM");
+    const closeSpotlightBtn = document.getElementById("closeSpotlightBtn");
+
+    const regionFilterBar = document.getElementById("regionFilterBar");
+    const countryCount = document.getElementById("countryCount");
+    const countriesGrid = document.getElementById("countriesGrid");
+    const emptyCountriesState = document.getElementById("emptyCountriesState");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+
+    const backHomeBtn = document.getElementById("backHomeBtn");
+    const gkSearchInput = document.getElementById("gkSearchInput");
+    const gkCategoryBar = document.getElementById("gkCategoryBar");
+    const gkGrid = document.getElementById("gkGrid");
+
+    const quizModeBtn = document.getElementById("quizModeBtn");
+    const quizPage = document.getElementById("quizPage");
+    const quizTopicBar = document.getElementById("quizTopicBar");
+    const quizPanel = document.getElementById("quizPanel");
+    const quizCompleteCard = document.getElementById("quizCompleteCard");
+    const quizFinalScoreText = document.getElementById("quizFinalScoreText");
+    const retakeQuizBtn = document.getElementById("retakeQuizBtn");
+    const fullQuizBtn = document.getElementById("fullQuizBtn");
+    const quizGoHomeBtn = document.getElementById("quizGoHomeBtn");
+    const quizIndexEl = document.getElementById("quizIndex");
+    const quizTotalEl = document.getElementById("quizTotal");
+    const quizScoreEl = document.getElementById("quizScore");
+    const quizQuestionEl = document.getElementById("quizQuestion");
+    const quizOptionsEl = document.getElementById("quizOptions");
+    const quizFeedbackEl = document.getElementById("quizFeedback");
+    const exitQuizBtn = document.getElementById("exitQuizBtn");
+    const nextQuizBtn = document.getElementById("nextQuizBtn");
+
+    // Populate Country Select Dropdown
+    function populateSelectDropdown() {
+      const sorted = [...COUNTRIES].sort((a, b) => a.name.localeCompare(b.name));
+      sorted.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.name;
+        opt.textContent = `${c.flag} ${c.name} — ${c.capital}`;
+        countrySelectDropdown.appendChild(opt);
+      });
+    }
+
+    // Filter Countries
+    function getFilteredCountries() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return COUNTRIES.filter(c => {
+        const matchesRegion = state.regionFilter === "All" || c.region === state.regionFilter;
+        if (!matchesRegion) return false;
+        if (!q) return true;
+        return (
+          c.name.toLowerCase().includes(q) ||
+          c.capital.toLowerCase().includes(q) ||
+          c.currency.toLowerCase().includes(q) ||
+          c.president.toLowerCase().includes(q) ||
+          c.primeMinister.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function isoFromFlag(flagEmoji) {
+      if (!flagEmoji) return "";
+      const cps = Array.from(flagEmoji).map(ch => ch.codePointAt(0));
+      if (cps.length >= 2 && cps[0] >= 0x1F1E6 && cps[0] <= 0x1F1FF && cps[1] >= 0x1F1E6 && cps[1] <= 0x1F1FF) {
+        return String.fromCharCode(cps[0] - 0x1F1E6 + 97, cps[1] - 0x1F1E6 + 97);
+      }
+      return "";
+    }
+
+    const COUNTRY_SUPERLATIVES = {
+      "Afghanistan": { highest: "Noshaq (7,492 m)", lowest: "Amu Darya (258 m)", largestCity: "Kabul" },
+      "Albania": { highest: "Korab (2,764 m)", lowest: "Adriatic Sea (0 m)", largestCity: "Tirana" },
+      "Algeria": { highest: "Mount Tahat (2,908 m)", lowest: "Chott Melrhir (-40 m)", largestCity: "Algiers" },
+      "Andorra": { highest: "Coma Pedrosa (2,943 m)", lowest: "Gran Valira (840 m)", largestCity: "Andorra la Vella" },
+      "Angola": { highest: "Mount Moco (2,620 m)", lowest: "South Atlantic Ocean (0 m)", largestCity: "Luanda" },
+      "Argentina": { highest: "Aconcagua (6,961 m)", lowest: "Laguna del Carbón (-105 m)", largestCity: "Buenos Aires" },
+      "Armenia": { highest: "Mount Aragats (4,090 m)", lowest: "Debed / Aras River (375 m)", largestCity: "Yerevan" },
+      "Australia": { highest: "Mount Kosciuszko (2,228 m)", lowest: "Lake Eyre (-15 m)", largestCity: "Sydney" },
+      "Austria": { highest: "Grossglockner (3,798 m)", lowest: "Lake Neusiedl (115 m)", largestCity: "Vienna" },
+      "Azerbaijan": { highest: "Mount Bazardüzü (4,485 m)", lowest: "Caspian Sea (-28 m)", largestCity: "Baku" },
+      "Bangladesh": { highest: "Saka Haphong (1,052 m)", lowest: "Bay of Bengal (0 m)", largestCity: "Dhaka" },
+      "Bolivia": { highest: "Nevado Sajama (6,542 m)", lowest: "Paraguay River (90 m)", largestCity: "Santa Cruz de la Sierra" },
+      "Brazil": { highest: "Pico da Neblina (2,995 m)", lowest: "Atlantic Ocean (0 m)", largestCity: "São Paulo", river: "Amazon River (largest by volume)" },
+      "Canada": { highest: "Mount Logan (5,959 m)", lowest: "Atlantic/Pacific/Arctic (0 m)", largestCity: "Toronto" },
+      "China": { highest: "Mount Everest (8,849 m)", lowest: "Ayding Lake (-154 m)", largestCity: "Shanghai", river: "Yangtze River (6,300 km)" },
+      "Egypt": { highest: "Mount Catherine (2,629 m)", lowest: "Qattara Depression (-133 m)", largestCity: "Cairo", river: "Nile River (6,650 km)" },
+      "France": { highest: "Mont Blanc (4,808 m)", lowest: "Étang de Lavalduc (-10 m)", largestCity: "Paris" },
+      "Germany": { highest: "Zugspitze (2,962 m)", lowest: "Neuendorf-Sachsenbande (-3.5 m)", largestCity: "Berlin" },
+      "India": { highest: "Kangchenjunga (8,586 m)", lowest: "Kuttanad (-2.2 m)", largestCity: "Mumbai", river: "Ganga / Brahmaputra" },
+      "Indonesia": { highest: "Puncak Jaya (4,884 m)", lowest: "Indian/Pacific Ocean (0 m)", largestCity: "Jakarta" },
+      "Iran": { highest: "Mount Damavand (5,610 m)", lowest: "Caspian Sea (-28 m)", largestCity: "Tehran" },
+      "Israel": { highest: "Mount Meron (1,208 m)", lowest: "Dead Sea (-409 m)", largestCity: "Tel Aviv / Jerusalem" },
+      "Italy": { highest: "Mont Blanc (4,808 m)", lowest: "Jolanda di Savoia (-3.4 m)", largestCity: "Rome" },
+      "Japan": { highest: "Mount Fuji (3,776 m)", lowest: "Hachirōgata (-4 m)", largestCity: "Tokyo" },
+      "Kazakhstan": { highest: "Khan Tengri (7,010 m)", lowest: "Karagiye Depression (-132 m)", largestCity: "Almaty" },
+      "Kenya": { highest: "Mount Kenya (5,199 m)", lowest: "Indian Ocean (0 m)", largestCity: "Nairobi" },
+      "Malaysia": { highest: "Mount Kinabalu (4,095 m)", lowest: "Indian Ocean / South China Sea (0 m)", largestCity: "Kuala Lumpur" },
+      "Mexico": { highest: "Pico de Orizaba (5,636 m)", lowest: "Laguna Salada (-10 m)", largestCity: "Mexico City" },
+      "Morocco": { highest: "Toubkal (4,167 m)", lowest: "Sebkha Tah (-55 m)", largestCity: "Casablanca" },
+      "Nepal": { highest: "Mount Everest (8,849 m)", lowest: "Mukhiyapatti Musharniya (59 m)", largestCity: "Kathmandu" },
+      "New Zealand": { highest: "Aoraki / Mount Cook (3,724 m)", lowest: "Taieri Plains (-2 m)", largestCity: "Auckland" },
+      "Nigeria": { highest: "Chappal Waddi (2,419 m)", lowest: "Atlantic Ocean (0 m)", largestCity: "Lagos" },
+      "Pakistan": { highest: "K2 (8,611 m)", lowest: "Arabian Sea (0 m)", largestCity: "Karachi" },
+      "Philippines": { highest: "Mount Apo (2,954 m)", lowest: "Philippine Sea (0 m)", largestCity: "Quezon City / Manila" },
+      "Russia": { highest: "Mount Elbrus (5,642 m)", lowest: "Caspian Sea (-28 m)", largestCity: "Moscow", river: "Ob-Irtysh / Yenisei (Lake Baikal deepest)" },
+      "South Africa": { highest: "Mafadi (3,450 m)", lowest: "Atlantic/Indian Ocean (0 m)", largestCity: "Johannesburg" },
+      "South Korea": { highest: "Hallasan (1,947 m)", lowest: "Sea of Japan / Yellow Sea (0 m)", largestCity: "Seoul" },
+      "Spain": { highest: "Teide (3,715 m)", lowest: "Atlantic/Mediterranean (0 m)", largestCity: "Madrid" },
+      "Switzerland": { highest: "Dufourspitze (4,634 m)", lowest: "Lake Maggiore (193 m)", largestCity: "Zurich" },
+      "Tanzania": { highest: "Mount Kilimanjaro (5,895 m)", lowest: "Indian Ocean (0 m)", largestCity: "Dar es Salaam" },
+      "Turkey": { highest: "Mount Ararat (5,137 m)", lowest: "Mediterranean/Black Sea (0 m)", largestCity: "Istanbul" },
+      "United Kingdom": { highest: "Ben Nevis (1,345 m)", lowest: "The Fens (-4 m)", largestCity: "London" },
+      "United States": { highest: "Denali (6,190 m)", lowest: "Badwater Basin, Death Valley (-86 m)", largestCity: "New York City", river: "Mississippi–Missouri (6,275 km)" },
+      "Venezuela": { highest: "Pico Bolívar (4,978 m)", lowest: "Lagunillas (-12 m)", largestCity: "Caracas", river: "Angel Falls (highest waterfall)" }
+    };
+
+    function getTzOffsetMinutes(date, timeZone) {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).formatToParts(date);
+      const map = {};
+      parts.forEach(p => { if (p.type !== "literal") map[p.type] = Number(p.value); });
+      const hour = map.hour === 24 ? 0 : map.hour;
+      const asUtc = Date.UTC(map.year, map.month - 1, map.day, hour, map.minute, map.second);
+      return Math.round((asUtc - date.getTime()) / 60000);
+    }
+
+    function updateCountryClock(country) {
+      const tz = COUNTRY_TIMEZONES[country.name] || "UTC";
+      const now = new Date();
+      try {
+        cpLocalTime.textContent = new Intl.DateTimeFormat("en-IN", {
+          timeZone: tz,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true
+        }).format(now);
+        cpLocalDate.textContent = new Intl.DateTimeFormat("en-IN", {
+          timeZone: tz,
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        }).format(now);
+      } catch (err) {
+        cpLocalTime.textContent = "Unavailable";
+        cpLocalDate.textContent = "";
+      }
+
+      cpIndiaTime.textContent = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      }).format(now);
+      cpIndiaDate.textContent = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      }).format(now);
+
+      try {
+        const targetOffset = getTzOffsetMinutes(now, tz);
+        const indiaOffset = getTzOffsetMinutes(now, "Asia/Kolkata");
+        const diffMins = targetOffset - indiaOffset;
+        if (diffMins === 0) {
+          cpTimeDiff.textContent = "Same Time as India";
+          cpTimeDiffDetail.textContent = `${country.name} is in the exact same time offset as India (IST).`;
+        } else {
+          const absMins = Math.abs(diffMins);
+          const hrs = Math.floor(absMins / 60);
+          const mins = absMins % 60;
+          const parts = [];
+          if (hrs > 0) parts.push(`${hrs} hr${hrs > 1 ? "s" : ""}`);
+          if (mins > 0) parts.push(`${mins} min${mins > 1 ? "s" : ""}`);
+          const dir = diffMins > 0 ? "ahead of" : "behind";
+          cpTimeDiff.textContent = `${parts.join(" ")} ${dir} India`;
+          cpTimeDiffDetail.textContent = diffMins > 0
+            ? `${country.name} is ${parts.join(" ")} ahead of Indian Standard Time (IST).`
+            : `${country.name} is ${parts.join(" ")} behind Indian Standard Time (IST).`;
+        }
+      } catch (err) {
+        cpTimeDiff.textContent = "Unavailable";
+        cpTimeDiffDetail.textContent = "";
+      }
+    }
+
+    function getCountryPopulationText(country) {
+      const iso = isoFromFlag(country.flag).toUpperCase();
+      const cached = LIVE_COUNTRY_CACHE[iso];
+      if (cached && typeof cached.population === "number") {
+        return cached.population.toLocaleString("en-IN");
+      }
+      if (VERIFIED_POPULATIONS[country.name]) {
+        return VERIFIED_POPULATIONS[country.name].toLocaleString("en-IN");
+      }
+      return "Updating...";
+    }
+
+    async function preloadAllCountriesData() {
+      try {
+        const res = await fetch("https://restcountries.com/v3.1/all?fields=cca2,name,population,area,subregion,languages,borders,flags");
+        if (!res.ok) return;
+        const list = await res.json();
+        if (Array.isArray(list)) {
+          list.forEach(item => {
+            if (item && item.cca2) {
+              LIVE_COUNTRY_CACHE[item.cca2.toUpperCase()] = item;
+            }
+          });
+          renderCountries();
+        }
+      } catch {
+        // Keep verified built-in population data silently
+      }
+    }
+
+    async function loadCountryGK(country) {
+      const tz = COUNTRY_TIMEZONES[country.name] || "UTC";
+      const iso = isoFromFlag(country.flag).toUpperCase();
+      const localExt = COUNTRY_SUPERLATIVES[country.name] || {};
+      const cached = LIVE_COUNTRY_CACHE[iso] || null;
+
+      let gkData = {
+        highest: localExt.highest || null,
+        lowest: localExt.lowest || null,
+        largestCity: localExt.largestCity || country.capital,
+        river: localExt.river || null,
+        area: cached && typeof cached.area === "number" ? `${cached.area.toLocaleString("en-IN")} km²` : null,
+        population: (cached && typeof cached.population === "number")
+          ? cached.population.toLocaleString("en-IN")
+          : (VERIFIED_POPULATIONS[country.name] ? VERIFIED_POPULATIONS[country.name].toLocaleString("en-IN") : null),
+        languages: cached && cached.languages ? Object.values(cached.languages).join(", ") : null,
+        borders: cached ? (Array.isArray(cached.borders) && cached.borders.length > 0 ? cached.borders.join(", ") : "Island / No land borders") : null,
+        regionInfo: cached && cached.subregion ? `${country.region} (${cached.subregion})` : country.region
+      };
+
+      function renderGKItems() {
+        const cards = [];
+        if (gkData.highest) cards.push({ label: "🏔️ Highest Point", value: gkData.highest });
+        if (gkData.lowest) cards.push({ label: "⬇️ Lowest Point", value: gkData.lowest });
+        if (gkData.largestCity) cards.push({ label: "🏙️ Largest City", value: gkData.largestCity });
+        if (gkData.river) cards.push({ label: "🌊 Notable Water / Natural Wonder", value: gkData.river });
+        if (gkData.population) cards.push({ label: "👥 Population", value: gkData.population });
+        if (gkData.area) cards.push({ label: "📐 Total Area", value: gkData.area });
+        if (gkData.languages) cards.push({ label: "🗣️ Official Language(s)", value: gkData.languages });
+        if (gkData.borders) cards.push({ label: "🚧 Neighboring Borders", value: gkData.borders });
+        cards.push({ label: "🌍 Region & Subregion", value: gkData.regionInfo });
+        cards.push({ label: "🕒 Primary Timezone", value: tz });
+
+        cpGkGrid.innerHTML = cards.map(item => `
+          <div class="rounded-2xl bg-sky-50/75 border border-sky-100 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">${escapeHtml(item.label)}</div>
+            <div class="text-sm font-bold text-slate-900 break-words">${escapeHtml(item.value)}</div>
+          </div>
+        `).join("");
+      }
+
+      cpGkStatus.textContent = "Official Country Data";
+      renderGKItems();
+
+      const restPromise = (async () => {
+        if (cached) return cached;
+        if (!iso) return null;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        try {
+          const res = await fetch(`https://restcountries.com/v3.1/alpha/${encodeURIComponent(iso)}`, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) return null;
+          const data = await res.json();
+          const item = Array.isArray(data) ? data[0] : data;
+          if (item && iso) LIVE_COUNTRY_CACHE[iso] = item;
+          return item;
+        } catch {
+          clearTimeout(timer);
+          return null;
+        }
+      })();
+
+      const wikiPromise = (async () => {
+        if (!iso || (gkData.highest && gkData.lowest)) return null;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const sparql = `
+          SELECT ?highLabel ?highElev ?lowLabel ?lowElev WHERE {
+            ?c wdt:P297 "${iso}" .
+            OPTIONAL { ?c wdt:P610 ?high . OPTIONAL { ?high wdt:P2044 ?highElev . } }
+            OPTIONAL { ?c wdt:P1589 ?low . OPTIONAL { ?low wdt:P2044 ?lowElev . } }
+            SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+          } LIMIT 1
+        `;
+        try {
+          const res = await fetch(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`, {
+            headers: { "Accept": "application/sparql-results+json" },
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (!res.ok) return null;
+          const json = await res.json();
+          return json?.results?.bindings?.[0] || null;
+        } catch {
+          clearTimeout(timer);
+          return null;
+        }
+      })();
+
+      const [info, wiki] = await Promise.all([restPromise, wikiPromise]);
+
+      if (info) {
+        if (info.name && info.name.official) {
+          cpOfficialName.textContent = `${info.name.official} • Inside the earth 🌎`;
+        }
+        if (info.flags && (info.flags.svg || info.flags.png)) {
+          cpFlagImg.src = info.flags.svg || info.flags.png;
+        }
+        if (info.languages) gkData.languages = Object.values(info.languages).join(", ");
+        if (typeof info.population === "number") gkData.population = info.population.toLocaleString("en-IN");
+        if (typeof info.area === "number") gkData.area = `${info.area.toLocaleString("en-IN")} km²`;
+        if (info.subregion) gkData.regionInfo = `${country.region} (${info.subregion})`;
+        gkData.borders = Array.isArray(info.borders) && info.borders.length > 0 ? info.borders.join(", ") : "Island / No land borders";
+      }
+
+      if (wiki) {
+        if (!gkData.highest && wiki.highLabel && wiki.highLabel.value) {
+          const elev = wiki.highElev && wiki.highElev.value ? ` (${Math.round(Number(wiki.highElev.value)).toLocaleString("en-IN")} m)` : "";
+          gkData.highest = `${wiki.highLabel.value}${elev}`;
+        }
+        if (!gkData.lowest && wiki.lowLabel && wiki.lowLabel.value) {
+          const elev = wiki.lowElev && wiki.lowElev.value ? ` (${Math.round(Number(wiki.lowElev.value)).toLocaleString("en-IN")} m)` : "";
+          gkData.lowest = `${wiki.lowLabel.value}${elev}`;
+        }
+      }
+
+      cpGkStatus.textContent = "Official Superlatives & GK";
+      renderGKItems();
+    }
+
+    function openCountryPage(country) {
+      if (!country) return;
+      if (state.clockTimer) {
+        clearInterval(state.clockTimer);
+        state.clockTimer = null;
+      }
+      const iso = isoFromFlag(country.flag);
+      cpFlag.textContent = country.flag;
+      if (iso) {
+        cpFlagImg.src = `https://flagcdn.com/w320/${iso}.png`;
+        cpFlagImg.alt = `Flag of ${country.name}`;
+        cpFlagImg.classList.remove("hidden");
+        cpFlag.classList.add("hidden");
+        cpFlag.classList.remove("flex");
+        cpFlagImg.onerror = () => {
+          cpFlagImg.classList.add("hidden");
+          cpFlag.classList.remove("hidden");
+          cpFlag.classList.add("flex");
+        };
+      } else {
+        cpFlagImg.classList.add("hidden");
+        cpFlag.classList.remove("hidden");
+        cpFlag.classList.add("flex");
+      }
+      cpName.textContent = country.name;
+      cpRegion.textContent = country.region;
+      cpOfficialName.textContent = `Country Profile & General Knowledge • Inside the earth 🌎`;
+      cpCapital.textContent = country.capital;
+      cpCurrency.textContent = country.currency;
+      cpPresident.textContent = country.president;
+      cpPM.textContent = country.primeMinister;
+      cpTimeLabel.textContent = `${country.name} Local Time`;
+      cpTimezoneName.textContent = COUNTRY_TIMEZONES[country.name] || "UTC";
+      cpGkHeading.textContent = `🏔️ ${country.name} — Largest, Highest & Key GK`;
+
+      updateCountryClock(country);
+      state.clockTimer = setInterval(() => updateCountryClock(country), 1000);
+      loadCountryGK(country);
+      switchPage("country");
+    }
+
+    // Select a Country & Show Spotlight
+    function selectCountry(countryName) {
+      const found = COUNTRIES.find(c => c.name === countryName) || null;
+      state.selectedCountry = found;
+      searchDropdown.classList.add("hidden");
+      if (found) {
+        countrySearchInput.value = found.name;
+        countrySelectDropdown.value = found.name;
+        clearSearchBtn.classList.remove("hidden");
+        clearSearchBtn.classList.add("flex");
+
+        spotFlag.textContent = found.flag;
+        spotName.textContent = found.name;
+        spotRegion.textContent = found.region;
+        spotCapital.textContent = found.capital;
+        spotCurrency.textContent = found.currency;
+        spotPresident.textContent = found.president;
+        spotPM.textContent = found.primeMinister;
+        spotlightSection.classList.remove("hidden");
+        openCountryPage(found);
+      } else {
+        spotlightSection.classList.add("hidden");
+      }
+      renderCountries();
+    }
+
+    // Render Autocomplete Dropdown
+    function renderSearchDropdown() {
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!q) {
+        searchDropdown.classList.add("hidden");
+        return;
+      }
+      const matches = COUNTRIES.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.capital.toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      if (matches.length === 0) {
+        searchDropdown.innerHTML = `<div class="px-4 py-3 text-xs text-slate-500 font-medium">No country matching "${escapeHtml(state.searchQuery)}"</div>`;
+      } else {
+        searchDropdown.innerHTML = matches.map(c => `
+          <button type="button" data-pick="${escapeHtml(c.name)}"
+            class="w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-center justify-between gap-2 transition-colors">
+            <span class="flex items-center gap-2.5 font-semibold text-sm text-slate-900">
+              <span class="text-lg">${c.flag}</span>
+              <span>${escapeHtml(c.name)}</span>
+            </span>
+            <span class="text-xs text-sky-700 font-medium">${escapeHtml(c.capital)}</span>
+          </button>
+        `).join("");
+      }
+      searchDropdown.classList.remove("hidden");
+    }
+
+    // Render Countries Grid
+    function renderCountries() {
+      const filtered = getFilteredCountries();
+      countryCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        countriesGrid.innerHTML = "";
+        emptyCountriesState.classList.remove("hidden");
+        return;
+      }
+      emptyCountriesState.classList.add("hidden");
+
+      countriesGrid.innerHTML = filtered.map(c => {
+        const isSelected = state.selectedCountry && state.selectedCountry.name === c.name;
+        return `
+          <article data-country="${escapeHtml(c.name)}" tabindex="0"
+            class="country-card cursor-pointer rounded-2xl bg-white/95 p-4 border-2 ${isSelected ? "border-sky-500 ring-4 ring-sky-200/70" : "border-white hover:border-sky-300"} shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-2xl shrink-0">${c.flag}</span>
+                <div>
+                  <h3 class="font-extrabold text-sky-950 text-base leading-snug">${escapeHtml(c.name)}</h3>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600">${escapeHtml(c.region)}</span>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-100 shrink-0">Select</span>
+            </div>
+
+            <div class="space-y-1.5 text-xs sm:text-[13px] border-t border-sky-50 pt-2.5">
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500 font-medium shrink-0">🏛️ Capital:</span>
+                <span class="font-bold text-slate-800 text-right">${escapeHtml(c.capital)}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500 font-medium shrink-0">💰 Currency:</span>
+                <span class="font-semibold text-slate-800 text-right">${escapeHtml(c.currency)}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500 font-medium shrink-0">🎖️ Head of State:</span>
+                <span class="font-semibold text-slate-800 text-right">${escapeHtml(c.president)}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500 font-medium shrink-0">🏛️ Head of Gov.:</span>
+                <span class="font-semibold text-slate-800 text-right">${escapeHtml(c.primeMinister)}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500 font-medium shrink-0">👥 Population:</span>
+                <span class="font-semibold text-sky-900 text-right">${escapeHtml(getCountryPopulationText(c))}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Render Earth Geographical GK Cards
+    function renderGKCards() {
+      const q = state.gkSearch.trim().toLowerCase();
+      const filtered = GEO_FACTS.filter(f => {
+        const matchesCat = state.gkCategory === "All" || f.category === state.gkCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        return (
+          f.question.toLowerCase().includes(q) ||
+          f.answer.toLowerCase().includes(q) ||
+          f.detail.toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        gkGrid.innerHTML = `<div class="col-span-full text-center py-10 bg-white/90 rounded-2xl border border-sky-200 text-sm text-slate-600 font-medium">No geographical facts match "${escapeHtml(state.gkSearch)}".</div>`;
+        return;
+      }
+
+      gkGrid.innerHTML = filtered.map(f => `
+        <article class="rounded-2xl bg-white/95 border border-sky-200 shadow-sm p-5 flex flex-col justify-between gap-3 hover:shadow-md transition-shadow">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">
+                <span>${f.emoji}</span>
+                <span>${escapeHtml(f.category)}</span>
+              </span>
+            </div>
+            <h3 class="text-base font-extrabold text-sky-950">${escapeHtml(f.question)}</h3>
+            <div class="rounded-xl bg-sky-50 border border-sky-100 px-3.5 py-2 text-sm font-extrabold text-sky-800">
+              ${escapeHtml(f.answer)}
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(f.detail)}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Switch Between Front Page & Settings (Earth GK) Page
+    function switchPage(page) {
+      state.activePage = page;
+      if (page !== "map" && typeof stopGlobeInertia === "function") {
+        stopGlobeInertia();
+      }
+      if (page !== "country" && state.clockTimer) {
+        clearInterval(state.clockTimer);
+        state.clockTimer = null;
+      }
+      homePage.classList.add("hidden");
+      countryPage.classList.add("hidden");
+      settingsPage.classList.add("hidden");
+      mapPage.classList.add("hidden");
+      quizPage.classList.add("hidden");
+      settingsIcon.classList.remove("rotate-90");
+      settingsBtnLabel.textContent = "Earth GK";
+      mapBtnLabel.textContent = "World Map";
+
+      if (page === "settings") {
+        settingsPage.classList.remove("hidden");
+        settingsIcon.classList.add("rotate-90");
+        settingsBtnLabel.textContent = "Countries";
+        renderGKCards();
+    preloadAllCountriesData();
+      } else if (page === "map") {
+        mapPage.classList.remove("hidden");
+        mapBtnLabel.textContent = "Countries";
+        initWorldMap();
+      } else if (page === "quiz") {
+        quizPage.classList.remove("hidden");
+      } else if (page === "country") {
+        countryPage.classList.remove("hidden");
+      } else {
+        homePage.classList.remove("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Dedicated Quiz Page Functions
+    function updateQuizTopicPills() {
+      quizTopicBar.querySelectorAll(".qtopic-pill").forEach(p => {
+        const active = p.dataset.qtopic === state.quizTopic;
+        p.className = active
+          ? "qtopic-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-sky-600 text-white shadow-sm"
+          : "qtopic-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50";
+      });
+    }
+
+    function startQuiz(topic = state.quizTopic) {
+      state.quizTopic = topic;
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+      const pool = topic === "All"
+        ? GEO_FACTS
+        : GEO_FACTS.filter(f => f.category === topic);
+      state.quizOrder = [...pool].sort(() => Math.random() - 0.5);
+      updateQuizTopicPills();
+      quizCompleteCard.classList.add("hidden");
+      quizPanel.classList.remove("hidden");
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quizOrder[state.quizIndex];
+      state.quizAnswered = false;
+      quizIndexEl.textContent = state.quizIndex + 1;
+      quizTotalEl.textContent = state.quizOrder.length;
+      quizScoreEl.textContent = state.quizScore;
+      quizQuestionEl.textContent = `${q.emoji} ${q.question}`;
+      quizFeedbackEl.classList.add("hidden");
+      nextQuizBtn.classList.add("hidden");
+
+      const shuffledOpts = [...q.options].sort(() => Math.random() - 0.5);
+      const correctOpt = q.options[0];
+      quizOptionsEl.innerHTML = shuffledOpts.map(opt => `
+        <button type="button" data-opt="${escapeHtml(opt)}" data-correct="${opt === correctOpt ? "1" : "0"}"
+          class="quiz-opt-btn text-left px-4 py-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sm font-bold text-sky-950 transition-all">
+          ${escapeHtml(opt)}
+        </button>
+      `).join("");
+    }
+
+    function handleQuizAnswer(btn) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      const isCorrect = btn.dataset.correct === "1";
+      const q = state.quizOrder[state.quizIndex];
+
+      if (isCorrect) {
+        state.quizScore += 1;
+        quizScoreEl.textContent = state.quizScore;
+        btn.classList.remove("bg-sky-50", "border-sky-200");
+        btn.classList.add("bg-emerald-100", "border-emerald-400", "text-emerald-950");
+        quizFeedbackEl.className = "rounded-2xl p-4 text-sm font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200";
+        quizFeedbackEl.textContent = `✅ Correct! ${q.detail}`;
+      } else {
+        btn.classList.remove("bg-sky-50", "border-sky-200");
+        btn.classList.add("bg-rose-100", "border-rose-400", "text-rose-950");
+        quizOptionsEl.querySelectorAll(".quiz-opt-btn").forEach(b => {
+          if (b.dataset.correct === "1") {
+            b.classList.remove("bg-sky-50", "border-sky-200");
+            b.classList.add("bg-emerald-100", "border-emerald-400", "text-emerald-950");
+          }
+        });
+        quizFeedbackEl.className = "rounded-2xl p-4 text-sm font-semibold bg-rose-50 text-rose-900 border border-rose-200";
+        quizFeedbackEl.textContent = `❌ Not quite! Answer: ${q.answer}. ${q.detail}`;
+      }
+
+      quizFeedbackEl.classList.remove("hidden");
+      nextQuizBtn.textContent = state.quizIndex + 1 >= state.quizOrder.length ? "View Final Score →" : "Next Question →";
+      nextQuizBtn.classList.remove("hidden");
+    }
+
+    function finishQuiz() {
+      quizPanel.classList.add("hidden");
+      const total = state.quizOrder.length;
+      const pct = total > 0 ? Math.round((state.quizScore / total) * 100) : 0;
+      const topicLabel = state.quizTopic === "All" ? "Full Quiz" : state.quizTopic;
+      quizFinalScoreText.textContent = `You scored ${state.quizScore} out of ${total} (${pct}%) on ${topicLabel}!`;
+      quizCompleteCard.classList.remove("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Event Listeners
+    brandHomeBtn.addEventListener("click", () => switchPage("home"));
+    settingsToggleBtn.addEventListener("click", () => {
+      switchPage(state.activePage === "home" ? "settings" : "home");
+    });
+    backHomeBtn.addEventListener("click", () => switchPage("home"));
+
+    countrySearchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      if (state.searchQuery.trim()) {
+        clearSearchBtn.classList.remove("hidden");
+        clearSearchBtn.classList.add("flex");
+      } else {
+        clearSearchBtn.classList.add("hidden");
+        clearSearchBtn.classList.remove("flex");
+        state.selectedCountry = null;
+        spotlightSection.classList.add("hidden");
+        countrySelectDropdown.value = "";
+      }
+      renderSearchDropdown();
+      renderCountries();
+    });
+
+    countrySearchInput.addEventListener("focus", () => {
+      if (state.searchQuery.trim()) renderSearchDropdown();
+    });
+
+    countrySearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const matches = getFilteredCountries();
+        if (matches.length > 0) {
+          e.preventDefault();
+          selectCountry(matches[0].name);
+        }
+      }
+    });
+
+    goHomeBottomBtn.addEventListener("click", () => {
+      state.searchQuery = "";
+      state.selectedCountry = null;
+      countrySearchInput.value = "";
+      countrySelectDropdown.value = "";
+      clearSearchBtn.classList.add("hidden");
+      clearSearchBtn.classList.remove("flex");
+      spotlightSection.classList.add("hidden");
+      switchPage("home");
+      renderCountries();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!countrySearchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+        searchDropdown.classList.add("hidden");
+      }
+    });
+
+    searchDropdown.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-pick]");
+      if (btn) {
+        state.searchQuery = btn.dataset.pick;
+        selectCountry(btn.dataset.pick);
+      }
+    });
+
+    countrySelectDropdown.addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (!val) {
+        state.searchQuery = "";
+        countrySearchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        selectCountry(null);
+      } else {
+        state.searchQuery = val;
+        selectCountry(val);
+      }
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      state.searchQuery = "";
+      state.selectedCountry = null;
+      countrySearchInput.value = "";
+      countrySelectDropdown.value = "";
+      clearSearchBtn.classList.add("hidden");
+      clearSearchBtn.classList.remove("flex");
+      spotlightSection.classList.add("hidden");
+      searchDropdown.classList.add("hidden");
+      renderCountries();
+    });
+
+    closeSpotlightBtn.addEventListener("click", () => {
+      state.selectedCountry = null;
+      state.searchQuery = "";
+      countrySearchInput.value = "";
+      countrySelectDropdown.value = "";
+      clearSearchBtn.classList.add("hidden");
+      clearSearchBtn.classList.remove("flex");
+      spotlightSection.classList.add("hidden");
+      renderCountries();
+    });
+
+    resetFiltersBtn.addEventListener("click", () => {
+      state.searchQuery = "";
+      state.regionFilter = "All";
+      state.selectedCountry = null;
+      countrySearchInput.value = "";
+      countrySelectDropdown.value = "";
+      clearSearchBtn.classList.add("hidden");
+      spotlightSection.classList.add("hidden");
+      regionFilterBar.querySelectorAll(".region-pill").forEach(p => {
+        const active = p.dataset.region === "All";
+        p.className = active
+          ? "region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sky-600 text-white shadow-sm transition-all"
+          : "region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50 transition-all";
+      });
+      renderCountries();
+    });
+
+    regionFilterBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-region]");
+      if (!btn) return;
+      state.regionFilter = btn.dataset.region;
+      regionFilterBar.querySelectorAll(".region-pill").forEach(p => {
+        const active = p.dataset.region === state.regionFilter;
+        p.className = active
+          ? "region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sky-600 text-white shadow-sm transition-all"
+          : "region-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50 transition-all";
+      });
+      renderCountries();
+    });
+
+    countriesGrid.addEventListener("click", (e) => {
+      const card = e.target.closest(".country-card");
+      if (card) {
+        state.searchQuery = "";
+        selectCountry(card.dataset.country);
+      }
+    });
+
+    gkSearchInput.addEventListener("input", (e) => {
+      state.gkSearch = e.target.value;
+      renderGKCards();
+    });
+
+    gkCategoryBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-gkcat]");
+      if (!btn) return;
+      state.gkCategory = btn.dataset.gkcat;
+      gkCategoryBar.querySelectorAll(".gk-pill").forEach(p => {
+        const active = p.dataset.gkcat === state.gkCategory;
+        p.className = active
+          ? "gk-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white"
+          : "gk-pill px-3 py-1.5 rounded-full text-xs font-bold bg-white text-sky-900 border border-sky-200 hover:bg-sky-50";
+      });
+      renderGKCards();
+    });
+
+    quizModeBtn.addEventListener("click", () => {
+      switchPage("quiz");
+      startQuiz(state.quizTopic);
+    });
+    exitQuizBtn.addEventListener("click", () => switchPage("settings"));
+    quizGoHomeBtn.addEventListener("click", () => switchPage("home"));
+    quizTopicBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-qtopic]");
+      if (btn) startQuiz(btn.dataset.qtopic);
+    });
+    retakeQuizBtn.addEventListener("click", () => startQuiz(state.quizTopic));
+    fullQuizBtn.addEventListener("click", () => startQuiz("All"));
+    quizOptionsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".quiz-opt-btn");
+      if (btn) handleQuizAnswer(btn);
+    });
+    nextQuizBtn.addEventListener("click", () => {
+      if (state.quizIndex + 1 >= state.quizOrder.length) {
+        finishQuiz();
+      } else {
+        state.quizIndex += 1;
+        renderQuizQuestion();
+      }
+    });
+
+    // Interactive 3D D3 + TopoJSON Globe with Country Borders & Zoom Labels
+    const globeZoomHint = document.getElementById("globeZoomHint");
+    const globeZoomLevel = document.getElementById("globeZoomLevel");
+    let mapInitialized = false;
+    let globeProjection = null;
+    let globePath = null;
+    let globeSvg = null;
+    let globeZoomScale = 1;
+    let globeTargetZoom = 1;
+    let globeRotation = [-20, -20, 0];
+    let globeVelX = 0;
+    let globeVelY = 0;
+    let globeAnimFrame = null;
+    const MAX_GLOBE_ZOOM = 15;
+    const baseGlobeScale = 215;
+
+    function stopGlobeInertia() {
+      if (globeAnimFrame) {
+        cancelAnimationFrame(globeAnimFrame);
+        globeAnimFrame = null;
+      }
+    }
+
+    function runGlobeSmoothLoop() {
+      stopGlobeInertia();
+      function step() {
+        let changed = false;
+        if (Math.abs(globeVelX) > 0.015 || Math.abs(globeVelY) > 0.015) {
+          globeRotation = [
+            globeRotation[0] + globeVelX,
+            Math.max(-85, Math.min(85, globeRotation[1] + globeVelY)),
+            0
+          ];
+          globeVelX *= 0.92;
+          globeVelY *= 0.92;
+          changed = true;
+        } else {
+          globeVelX = 0;
+          globeVelY = 0;
+        }
+        if (Math.abs(globeTargetZoom - globeZoomScale) > 0.005) {
+          globeZoomScale += (globeTargetZoom - globeZoomScale) * 0.22;
+          changed = true;
+        } else if (globeZoomScale !== globeTargetZoom) {
+          globeZoomScale = globeTargetZoom;
+          changed = true;
+        }
+        if (changed) {
+          updateGlobeRender();
+          globeAnimFrame = requestAnimationFrame(step);
+        } else {
+          globeAnimFrame = null;
+        }
+      }
+      globeAnimFrame = requestAnimationFrame(step);
+    }
+
+    function normalizeMapName(name) {
+      const aliases = {
+        "United States of America": "United States",
+        "Dem. Rep. Congo": "Congo, Democratic Republic of the",
+        "Congo": "Congo, Republic of the",
+        "Czechia": "Czech Republic",
+        "Côte d'Ivoire": "Ivory Coast",
+        "S. Sudan": "South Sudan",
+        "Central African Rep.": "Central African Republic",
+        "Dominican Rep.": "Dominican Republic",
+        "Eq. Guinea": "Equatorial Guinea",
+        "Bosnia and Herz.": "Bosnia and Herzegovina",
+        "Solomon Is.": "Solomon Islands",
+        "eSwatini": "Eswatini",
+        "Macedonia": "North Macedonia"
+      };
+      return aliases[name] || name;
+    }
+
+    function updateGlobeRender() {
+      if (!globeSvg || !globeProjection || !globePath) return;
+      globeProjection
+        .rotate(globeRotation)
+        .scale(baseGlobeScale * globeZoomScale);
+
+      globeSvg.select("path.globe-sphere").attr("d", globePath);
+      globeSvg.select("path.globe-graticule").attr("d", globePath);
+      globeSvg.selectAll("path.country-shape").attr("d", globePath);
+      globeSvg.select("path.country-borders").attr("d", globePath);
+
+      const showLabels = globeZoomScale >= 1.35;
+      globeZoomLevel.textContent = `Zoom: ${globeZoomScale.toFixed(1)}x`;
+      globeZoomHint.textContent = showLabels
+        ? "✅ Country names & land markers visible (drag to rotate)"
+        : "🔍 Zoom in (1.6x+) to show country names & land markers";
+
+      const centerLonLat = [-globeRotation[0], -globeRotation[1]];
+
+      globeSvg.selectAll("g.country-marker")
+        .each(function (d) {
+          const gEl = d3.select(this);
+          if (!showLabels) {
+            gEl.attr("display", "none");
+            return;
+          }
+          const geoCent = d._geoCentroid;
+          const dist = d3.geoDistance(geoCent, centerLonLat);
+          if (dist > Math.PI / 2 - 0.08) {
+            gEl.attr("display", "none");
+            return;
+          }
+          const pt = globeProjection(geoCent);
+          if (!pt || Number.isNaN(pt[0]) || Number.isNaN(pt[1])) {
+            gEl.attr("display", "none");
+            return;
+          }
+          gEl.attr("display", null).attr("transform", `translate(${pt[0]}, ${pt[1]})`);
+        });
+    }
+
+    async function initWorldMap() {
+      if (mapInitialized) {
+        updateGlobeRender();
+        return;
+      }
+      if (typeof d3 === "undefined" || typeof topojson === "undefined") {
+        mapStatus.textContent = "Globe library could not be loaded.";
+        return;
+      }
+      try {
+        const world = await d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json");
+        const countriesGeo = topojson.feature(world, world.objects.countries).features;
+        const bordersMesh = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
+        mapStatus.classList.add("hidden");
+
+        countriesGeo.forEach(d => {
+          d._geoCentroid = d3.geoCentroid(d);
+        });
+
+        const width = 960;
+        const height = 520;
+        globeProjection = d3.geoOrthographic()
+          .scale(baseGlobeScale)
+          .center([0, 0])
+          .rotate(globeRotation)
+          .translate([width / 2, height / 2])
+          .clipAngle(90);
+
+        globePath = d3.geoPath().projection(globeProjection);
+
+        worldMapContainer.innerHTML = "";
+        globeSvg = d3.select(worldMapContainer)
+          .append("svg")
+          .attr("viewBox", `0 0 ${width} ${height}`)
+          .attr("class", "w-full h-full select-none cursor-grab active:cursor-grabbing");
+
+        const defs = globeSvg.append("defs");
+        const oceanGrad = defs.append("radialGradient")
+          .attr("id", "oceanGradient")
+          .attr("cx", "40%")
+          .attr("cy", "35%");
+        oceanGrad.append("stop").attr("offset", "0%").attr("stop-color", "#7dd3fc");
+        oceanGrad.append("stop").attr("offset", "65%").attr("stop-color", "#0284c7");
+        oceanGrad.append("stop").attr("offset", "100%").attr("stop-color", "#0c4a6e");
+
+        // Ocean Sphere
+        globeSvg.append("path")
+          .datum({ type: "Sphere" })
+          .attr("class", "globe-sphere")
+          .attr("d", globePath)
+          .attr("fill", "url(#oceanGradient)")
+          .attr("stroke", "#bae6fd")
+          .attr("stroke-width", 1.5);
+
+        // Graticule
+        globeSvg.append("path")
+          .datum(d3.geoGraticule10())
+          .attr("class", "globe-graticule")
+          .attr("d", globePath)
+          .attr("fill", "none")
+          .attr("stroke", "rgba(255,255,255,0.22)")
+          .attr("stroke-width", 0.55);
+
+        // Country Landmasses
+        globeSvg.append("g")
+          .selectAll("path.country-shape")
+          .data(countriesGeo)
+          .enter()
+          .append("path")
+          .attr("class", "country-shape transition-colors duration-150")
+          .attr("d", globePath)
+          .attr("fill", "#22c55e")
+          .attr("stroke", "#ecfdf5")
+          .attr("stroke-width", 0.5)
+          .style("cursor", "pointer")
+          .on("mouseenter", function (event, d) {
+            d3.select(this).attr("fill", "#facc15");
+            const rawName = d.properties && d.properties.name ? d.properties.name : "Unknown";
+            const matched = COUNTRIES.find(c => c.name.toLowerCase() === normalizeMapName(rawName).toLowerCase());
+            if (matched) {
+              const popStr = getCountryPopulationText(matched);
+              mapTooltip.textContent = `${matched.flag} ${matched.name} • Capital: ${matched.capital} • Pop: ${popStr}`;
+            } else {
+              mapTooltip.textContent = rawName;
+            }
+            mapTooltip.classList.remove("hidden");
+          })
+          .on("mousemove", function (event) {
+            mapTooltip.style.left = `${event.clientX + 12}px`;
+            mapTooltip.style.top = `${event.clientY - 28}px`;
+          })
+          .on("mouseleave", function () {
+            d3.select(this).attr("fill", "#22c55e");
+            mapTooltip.classList.add("hidden");
+          })
+          .on("click", function (event, d) {
+            if (event.defaultPrevented) return;
+            const rawName = d.properties && d.properties.name ? d.properties.name : "";
+            const norm = normalizeMapName(rawName);
+            const matched = COUNTRIES.find(c => c.name.toLowerCase() === norm.toLowerCase());
+            if (matched) {
+              mapTooltip.classList.add("hidden");
+              selectCountry(matched.name);
+            }
+          });
+
+        // Accurate Shared Country Borders Mesh
+        globeSvg.append("path")
+          .datum(bordersMesh)
+          .attr("class", "country-borders pointer-events-none")
+          .attr("d", globePath)
+          .attr("fill", "none")
+          .attr("stroke", "#ffffff")
+          .attr("stroke-width", 0.85);
+
+        // Land Area Marker Dots + Country Names (shown when zoomed in)
+        const markersG = globeSvg.append("g").attr("class", "globe-markers pointer-events-none");
+        const markerItems = markersG.selectAll("g.country-marker")
+          .data(countriesGeo)
+          .enter()
+          .append("g")
+          .attr("class", "country-marker")
+          .attr("display", "none");
+
+        markerItems.append("circle")
+          .attr("r", 6)
+          .attr("fill", "#ef4444")
+          .attr("stroke", "#ffffff")
+          .attr("stroke-width", 2);
+
+        markerItems.append("text")
+          .attr("y", -11)
+          .attr("text-anchor", "middle")
+          .attr("font-size", "22px")
+          .attr("font-weight", "800")
+          .attr("fill", "#0f172a")
+          .attr("stroke", "#ffffff")
+          .attr("stroke-width", 5)
+          .attr("paint-order", "stroke")
+          .text(d => {
+            const raw = d.properties && d.properties.name ? d.properties.name : "";
+            return normalizeMapName(raw);
+          });
+
+        // Smooth Drag with Momentum to Rotate 3D Globe
+        const dragBehavior = d3.drag()
+          .on("start", () => {
+            stopGlobeInertia();
+            globeVelX = 0;
+            globeVelY = 0;
+          })
+          .on("drag", (event) => {
+            const k = 0.42 / Math.pow(globeZoomScale, 0.85);
+            const dx = event.dx * k;
+            const dy = -event.dy * k;
+            globeVelX = dx;
+            globeVelY = dy;
+            globeRotation = [
+              globeRotation[0] + dx,
+              Math.max(-85, Math.min(85, globeRotation[1] + dy)),
+              0
+            ];
+            updateGlobeRender();
+          })
+          .on("end", () => {
+            if (Math.abs(globeVelX) > 0.02 || Math.abs(globeVelY) > 0.02 || Math.abs(globeTargetZoom - globeZoomScale) > 0.005) {
+              runGlobeSmoothLoop();
+            }
+          });
+
+        // Smooth Drag + Wheel + 2-Finger Pinch-to-Zoom up to 15x
+        let isPinching = false;
+        let pinchStartDist = 0;
+        let pinchStartZoom = 1;
+
+        function getTouchDist(t1, t2) {
+          const dx = t1.clientX - t2.clientX;
+          const dy = t1.clientY - t2.clientY;
+          return Math.hypot(dx, dy);
+        }
+
+        const svgNode = globeSvg.node();
+        svgNode.addEventListener("touchstart", (e) => {
+          if (e.touches && e.touches.length === 2) {
+            e.preventDefault();
+            isPinching = true;
+            stopGlobeInertia();
+            globeVelX = 0;
+            globeVelY = 0;
+            pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+            pinchStartZoom = globeZoomScale;
+          }
+        }, { passive: false });
+
+        svgNode.addEventListener("touchmove", (e) => {
+          if (isPinching && e.touches && e.touches.length === 2) {
+            e.preventDefault();
+            const dist = getTouchDist(e.touches[0], e.touches[1]);
+            if (pinchStartDist > 0) {
+              const nextZoom = Math.max(1, Math.min(MAX_GLOBE_ZOOM, pinchStartZoom * (dist / pinchStartDist)));
+              globeZoomScale = nextZoom;
+              globeTargetZoom = nextZoom;
+              updateGlobeRender();
+            }
+          }
+        }, { passive: false });
+
+        svgNode.addEventListener("touchend", (e) => {
+          if (!e.touches || e.touches.length < 2) {
+            isPinching = false;
+          }
+        });
+
+        globeSvg.call(dragBehavior.filter((event) => {
+          if (event.touches && event.touches.length > 1) return false;
+          return !isPinching;
+        }));
+
+        globeSvg.on("wheel", (event) => {
+          event.preventDefault();
+          const factor = event.deltaY < 0 ? 1.18 : 0.85;
+          globeTargetZoom = Math.max(1, Math.min(MAX_GLOBE_ZOOM, globeTargetZoom * factor));
+          runGlobeSmoothLoop();
+        });
+
+        mapInitialized = true;
+        updateGlobeRender();
+      } catch (err) {
+        mapStatus.textContent = "Unable to load 3D Globe data right now.";
+      }
+    }
+
+    mapToggleBtn.addEventListener("click", () => {
+      switchPage(state.activePage === "map" ? "home" : "map");
+    });
+    mapBackHomeBtn.addEventListener("click", () => switchPage("home"));
+    mapGoHomeBottomBtn.addEventListener("click", () => switchPage("home"));
+    mapZoomInBtn.addEventListener("click", () => {
+      globeTargetZoom = Math.min(MAX_GLOBE_ZOOM, globeTargetZoom * 1.5);
+      runGlobeSmoothLoop();
+    });
+    mapZoomOutBtn.addEventListener("click", () => {
+      globeTargetZoom = Math.max(1, globeTargetZoom / 1.5);
+      runGlobeSmoothLoop();
+    });
+    mapResetZoomBtn.addEventListener("click", () => {
+      stopGlobeInertia();
+      globeVelX = 0;
+      globeVelY = 0;
+      globeZoomScale = 1;
+      globeTargetZoom = 1;
+      globeRotation = [-20, -20, 0];
+      updateGlobeRender();
+    });
+
+    // Initialize
+    populateSelectDropdown();
+    renderCountries();
+    renderGKCards();
+  </script>
+</body>
+</html>
